@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulazione Esame C — IADA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --p0:#0a0010; --p1:#1e0040; --p2:#3b0764; --p3:#5b21b6;
+      --p4:#7c3aed; --p5:#a78bfa; --p6:#ddd6fe;
+      --green:#10b981; --green-l:#34d399;
+      --red:#ef4444; --red-l:#f87171;
+      --yellow:#f59e0b; --yellow-l:#fbbf24;
+      --code-bg:#0d0020; --white:#fff;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Inter',sans-serif; background:var(--p0); color:var(--white); overflow-x:hidden; }
+
+    /* NAV */
+    nav { position:fixed; top:0; left:0; right:0; z-index:500; padding:0 4%; height:60px; display:flex; align-items:center; justify-content:space-between; background:rgba(10,0,16,0.92); backdrop-filter:blur(16px); border-bottom:1px solid rgba(167,139,250,0.15); }
+    .nav-logo { font-family:'Bebas Neue'; font-size:1.3rem; color:var(--white); text-decoration:none; letter-spacing:.05em; }
+    .nav-logo em { color:var(--p5); font-style:normal; }
+    .nav-links { display:flex; gap:.4rem; }
+    .nav-link { padding:6px 12px; border-radius:6px; font-size:.7rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); text-decoration:none; border:1px solid transparent; transition:all .2s; cursor:pointer; background:none; }
+    .nav-link:hover, .nav-link.active { color:var(--p5); border-color:rgba(167,139,250,.3); background:rgba(124,58,237,.1); }
+
+    /* LAYOUT */
+    .main { padding-top:60px; max-width:980px; margin:0 auto; padding-left:4%; padding-right:4%; padding-bottom:8rem; }
+
+    /* HERO */
+    .hero { padding:4rem 0 3rem; border-bottom:1px solid rgba(167,139,250,.12); margin-bottom:3rem; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; font-size:.65rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--p5); margin-bottom:1.2rem; }
+    .hero-badge::before { content:''; width:20px; height:1px; background:var(--p5); }
+    h1.hero-title { font-family:'Bebas Neue'; font-size:clamp(3.5rem,8vw,6.5rem); line-height:.92; letter-spacing:.02em; margin-bottom:1rem; }
+    h1.hero-title em { color:var(--p5); font-style:normal; }
+    h1.hero-title .outline { -webkit-text-stroke:2px rgba(255,255,255,.3); color:transparent; }
+    .hero-sub { font-size:.92rem; color:rgba(255,255,255,.45); line-height:1.75; max-width:560px; margin-bottom:2rem; }
+    .hero-pills { display:flex; gap:.6rem; flex-wrap:wrap; }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+    .pill-warn { background:rgba(245,158,11,.12); color:var(--yellow-l); border:1px solid rgba(245,158,11,.25); }
+    .pill-ok   { background:rgba(16,185,129,.12); color:var(--green-l); border:1px solid rgba(16,185,129,.25); }
+    .pill-red  { background:rgba(239,68,68,.1);  color:var(--red-l);  border:1px solid rgba(239,68,68,.25); }
+
+    /* SECTION */
+    .section { margin-bottom:4.5rem; }
+    h2.sec { font-family:'Bebas Neue'; font-size:2rem; letter-spacing:.05em; color:var(--white); margin-bottom:1.2rem; padding-bottom:.5rem; border-bottom:1px solid rgba(167,139,250,.15); }
+    h2.sec span { color:var(--p5); }
+    h3.sub { font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--p5); margin:2rem 0 .8rem; }
+    p.txt { font-size:.88rem; color:rgba(255,255,255,.55); line-height:1.8; margin-bottom:1rem; }
+
+    /* EXERCISE BLOCK */
+    .ex-block {
+      background:rgba(30,0,64,.45); border:1px solid rgba(167,139,250,.18);
+      border-radius:14px; padding:2rem; margin-bottom:2rem; position:relative; overflow:hidden;
+    }
+    .ex-block::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .ex-block.ex1::before { background:linear-gradient(90deg,#60a5fa,#a78bfa); }
+    .ex-block.ex2::before { background:linear-gradient(90deg,#34d399,#60a5fa); }
+    .ex-block.boss::before { background:linear-gradient(90deg,#f472b6,#f59e0b,#f472b6); }
+
+    .ex-header { display:flex; align-items:flex-start; gap:1rem; margin-bottom:1.5rem; }
+    .ex-badge { font-family:'Bebas Neue'; font-size:2.8rem; line-height:1; letter-spacing:.03em; color:rgba(167,139,250,.2); flex-shrink:0; }
+    .ex-badge.boss-badge { color:rgba(244,114,182,.25); }
+    .ex-title { font-family:'Bebas Neue'; font-size:1.6rem; letter-spacing:.04em; color:var(--white); }
+    .ex-title small { display:block; font-family:'Inter'; font-size:.72rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--p5); margin-bottom:.2rem; }
+    .ex-pts { display:inline-block; font-size:.7rem; font-weight:700; letter-spacing:.08em; padding:3px 10px; border-radius:4px; background:rgba(124,58,237,.2); color:var(--p5); border:1px solid rgba(167,139,250,.25); margin-left:.5rem; }
+
+    /* CODE */
+    pre { background:var(--code-bg); border:1px solid rgba(167,139,250,.15); border-radius:10px; padding:1.1rem 1.3rem; overflow-x:auto; margin-bottom:1rem; position:relative; }
+    pre code { font-family:'JetBrains Mono',monospace; font-size:.8rem; line-height:1.75; color:#c4b5fd; }
+    .c-kw  { color:#f472b6; font-weight:600; }
+    .c-ty  { color:#60a5fa; }
+    .c-fn  { color:#34d399; }
+    .c-str { color:#fbbf24; }
+    .c-num { color:#fb923c; }
+    .c-cmt { color:#4b5563; font-style:italic; }
+    .c-pre { color:#a78bfa; }
+    .c-op  { color:#f9a8d4; }
+
+    .pre-wrap { position:relative; }
+    .copy-btn { position:absolute; top:.5rem; right:.5rem; background:rgba(124,58,237,.25); border:1px solid rgba(167,139,250,.2); color:var(--p6); font-size:.62rem; font-weight:700; letter-spacing:.08em; padding:3px 9px; border-radius:4px; cursor:pointer; font-family:'Inter'; transition:background .2s; }
+    .copy-btn:hover { background:rgba(124,58,237,.5); }
+    .copy-btn.ok { color:var(--green-l); }
+
+    /* TASK ROW */
+    .task-row { display:grid; grid-template-columns:36px 1fr auto; align-items:start; gap:1rem; padding:1rem 1.1rem; background:rgba(0,0,0,.25); border:1px solid rgba(167,139,250,.1); border-radius:8px; margin-bottom:.6rem; transition:border-color .2s; }
+    .task-row:hover { border-color:rgba(167,139,250,.3); }
+    .task-num { font-family:'Bebas Neue'; font-size:1.6rem; color:rgba(167,139,250,.25); line-height:1; }
+    .task-body strong { font-size:.88rem; color:var(--white); display:block; margin-bottom:.3rem; }
+    .task-body p { font-size:.8rem; color:rgba(255,255,255,.5); line-height:1.6; }
+    .task-pts { font-size:.7rem; font-weight:700; color:var(--p5); white-space:nowrap; padding-top:.2rem; }
+
+    /* TRAP CARDS */
+    .trap { background:rgba(239,68,68,.07); border:1px solid rgba(239,68,68,.2); border-left:3px solid var(--red); border-radius:0 10px 10px 0; padding:1.1rem 1.4rem; margin-bottom:1rem; }
+    .trap-title { font-size:.82rem; font-weight:800; color:var(--red-l); margin-bottom:.5rem; }
+    .trap p { font-size:.8rem; color:rgba(255,255,255,.5); line-height:1.6; }
+    .trap code { font-family:'JetBrains Mono'; font-size:.75rem; color:#f9a8d4; }
+    .fix { background:rgba(16,185,129,.07); border:1px solid rgba(16,185,129,.2); border-left:3px solid var(--green); border-radius:0 8px 8px 0; padding:.7rem 1rem; margin-top:.6rem; font-size:.78rem; color:var(--green-l); }
+
+    /* PATTERN TABLE */
+    .pt { width:100%; border-collapse:collapse; margin-bottom:1.5rem; font-size:.8rem; }
+    .pt th { font-size:.62rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--p5); padding:.5rem .7rem; border-bottom:1px solid rgba(167,139,250,.2); text-align:left; }
+    .pt td { padding:.55rem .7rem; border-bottom:1px solid rgba(167,139,250,.07); color:rgba(255,255,255,.6); vertical-align:top; }
+    .pt td:first-child { color:var(--p5); font-weight:700; white-space:nowrap; }
+    .pt tr:hover td { background:rgba(124,58,237,.05); }
+
+    /* CHECKLIST */
+    .checklist { list-style:none; }
+    .checklist li { display:flex; align-items:flex-start; gap:.7rem; padding:.55rem 0; border-bottom:1px solid rgba(167,139,250,.07); font-size:.82rem; color:rgba(255,255,255,.6); line-height:1.5; }
+    .checklist li:last-child { border-bottom:none; }
+    .checklist input[type=checkbox] { accent-color:var(--p4); width:16px; height:16px; flex-shrink:0; margin-top:2px; cursor:pointer; }
+    .checklist li.done { color:rgba(255,255,255,.25); text-decoration:line-through; }
+    .checklist code { font-family:'JetBrains Mono'; font-size:.74rem; color:#a78bfa; }
+
+    /* NOTE */
+    .note { display:flex; gap:.8rem; align-items:flex-start; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.2); border-radius:8px; padding:.9rem 1.1rem; margin-bottom:1rem; }
+    .note-icon { font-size:.9rem; flex-shrink:0; }
+    .note p { font-size:.8rem; color:rgba(255,255,255,.55); line-height:1.6; }
+    .note strong { color:var(--yellow-l); }
+
+    /* DIFF CMD */
+    .cmd-box { background:#0a0015; border:1px solid rgba(167,139,250,.2); border-radius:8px; padding:.9rem 1.1rem; font-family:'JetBrains Mono'; font-size:.75rem; color:#34d399; margin-bottom:1rem; overflow-x:auto; }
+
+    /* TABS */
+    .tab-bar { display:flex; gap:.4rem; margin-bottom:2.5rem; flex-wrap:wrap; }
+    .tab { padding:8px 18px; border-radius:8px; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.4); border:1px solid rgba(167,139,250,.15); cursor:pointer; background:rgba(30,0,64,.3); transition:all .2s; }
+    .tab:hover { color:var(--white); border-color:rgba(167,139,250,.35); }
+    .tab.active { color:var(--p5); border-color:rgba(167,139,250,.4); background:rgba(124,58,237,.15); }
+
+    /* MOBILE */
+    @media(max-width:640px) { .nav-links { display:none; } h1.hero-title { font-size:3rem; } }
+    ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:var(--p0); } ::-webkit-scrollbar-thumb { background:var(--p3); }
+
+    .progress-bar { height:4px; background:rgba(167,139,250,.1); border-radius:2px; margin-top:1rem; overflow:hidden; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,var(--p4),var(--p5)); border-radius:2px; transition:width .4s ease; }
+    .progress-label { font-size:.65rem; font-weight:600; letter-spacing:.1em; color:rgba(255,255,255,.3); margin-top:.3rem; text-align:right; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="c-learning.html" class="nav-logo">C <em>ESAME</em></a>
+  <div class="nav-links">
+    <a href="c-learning.html" class="nav-link">Reference</a>
+    <span class="nav-link active">Simulazione</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">IADA — Programmazione C</div>
+    <h1 class="hero-title">
+      <span class="outline">ESAME</span><br>
+      <em>TOTALE</em>
+    </h1>
+    <p class="hero-sub">
+      Reverse-engineered da tutti i compiti in <code>tutorato</code>. Schema fisso, trappole identificate, 3 tracce inedite.
+      Soluzioni NON incluse — risolvile tu, poi chiedi il confronto.
+    </p>
+    <div class="hero-pills">
+      <span class="pill pill-warn">⚠️ 0 warning gcc</span>
+      <span class="pill pill-ok">✅ Zero leak (valgrind)</span>
+      <span class="pill pill-red">💀 Inserimento TASSATIVAMENTE in coda</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('schema')">Schema Fisso</button>
+    <button class="tab" onclick="showTab('trappole')">3 Trappole</button>
+    <button class="tab" onclick="showTab('es1')">Es.1 — Radar Stelle</button>
+    <button class="tab" onclick="showTab('es2')">Es.2 — Cifrario</button>
+    <button class="tab" onclick="showTab('boss')">👑 BOSS — Vette</button>
+    <button class="tab" onclick="showTab('rubrica')">Rubrica</button>
+  </div>
+
+  <!-- ═══════════ SCHEMA FISSO ═══════════ -->
+  <div id="tab-schema" class="section">
+    <h2 class="sec"><span>Schema</span> Fisso dell'Esame</h2>
+    <p class="txt">L'esame è sempre in due parti. La seconda parte — lista collegata — è identica ogni anno. Cambia solo il tema e le condizioni.</p>
+
+    <h3 class="sub">Seconda parte — Ossatura (33 punti)</h3>
+    <table class="pt">
+      <thead><tr><th>Task</th><th>Cosa chiede SEMPRE</th><th>Punti</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Definire la <code>struct</code> (2 stringhe + 2 interi)</td><td>3</td></tr>
+        <tr><td>2</td><td>Leggere da file → array dinamico → lista, inserimento <strong>IN CODA</strong> + stampa</td><td>8–9</td></tr>
+        <tr><td>3</td><td>Ordinamento <strong>direttamente sulla lista</strong> per campo intero</td><td>8–10</td></tr>
+        <tr><td>4</td><td>Eliminazione condizionata + scrittura su 1–2 file</td><td>9–10</td></tr>
+        <tr><td>5</td><td>Eliminare tutta la lista (<code>free</code> di ogni nodo)</td><td>3</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">Compiti reali — tutti la stessa ossatura</h3>
+    <table class="pt">
+      <thead><tr><th>Anno</th><th>Tema</th><th>Task 3 — ordina</th><th>Task 4 — elimina + scrivi</th></tr></thead>
+      <tbody>
+        <tr><td>24-06-2025</td><td>Calciatori Champions</td><td>anno ↓</td><td>elimina &lt; 200 reti; club ripetuti → <code>n_finaliste.txt</code></td></tr>
+        <tr><td>21-02-2025</td><td>Videogiochi rari</td><td>(già ordinati)</td><td>elimina unico Atari_2600; <code>1999.txt</code> + <code>gameboy.txt</code></td></tr>
+        <tr><td>Gen 2024</td><td>Dipinti</td><td>anno ↓</td><td>elimina &lt; 1889; <code>MOMA.txt</code> + <code>rimanenti.txt</code></td></tr>
+        <tr><td>Allenamento</td><td>Libri</td><td>anno ↑</td><td>elimina &lt; 15M copie; 2 file per genere</td></tr>
+        <tr><td>(inedito)</td><td>Vette del Mondo</td><td>altitudine ↓</td><td>elimina &lt; 5000 m; <code>ottomila.txt</code> + <code>catene_ripetute.txt</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">Prima parte — Pattern ricorrenti</h3>
+    <table class="pt">
+      <thead><tr><th>Combo</th><th>Esempi visti</th></tr></thead>
+      <tbody>
+        <tr><td>Genera numero casuale → chiama funzione → menu con gestione errore</td><td>Sim. prima parte (char), Allenamento Es.1</td></tr>
+        <tr><td>Array + shuffle + regola di trasformazione + scambi condizionati</td><td>Prep parziale, Allenamento Es.2</td></tr>
+        <tr><td>Input validato in range + manipolazione cifre / tabelline</td><td>Q1 (tavola pitagorica), parziale</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">Le "fisse" del professore</h3>
+    <div class="note"><span class="note-icon">📌</span><p><strong>Inserimento TASSATIVAMENTE in coda</strong> — scritto in maiuscolo nel testo.</p></div>
+    <div class="note"><span class="note-icon">📌</span><p><strong>"La stampa NON è opzionale"</strong> — dopo ogni caricamento e dopo ogni eliminazione.</p></div>
+    <div class="note"><span class="note-icon">📌</span><p><strong>Ordinamento direttamente sulla lista</strong> — vietato l'array di supporto.</p></div>
+    <div class="note"><span class="note-icon">📌</span><p><strong>Pulizia degli <code>_</code> → spazio</strong> — falla PRIMA di inserire in lista.</p></div>
+    <div class="note"><span class="note-icon">📌</span><p><strong>Crea il file dal <code>main()</code></strong> per evitare problemi di path su CLion.</p></div>
+    <div class="note"><span class="note-icon">📌</span><p><strong>Commenti obbligatori</strong> + <strong>"esegui dopo OGNI task"</strong>.</p></div>
+  </div>
+
+  <!-- ═══════════ TRAPPOLE ═══════════ -->
+  <div id="tab-trappole" class="section" style="display:none">
+    <h2 class="sec">Le 3 <span>Trappole</span></h2>
+    <p class="txt">Questi tre pattern specifici sono responsabili della maggior parte delle bocciature. Memorizzali.</p>
+
+    <div class="trap">
+      <div class="trap-title">🪤 1 — L'ultima riga letta due volte (EOF)</div>
+      <p><code>while (!feof(fp))</code> controlla l'EOF <strong>prima</strong> di leggere. L'ultima <code>fscanf</code> fallisce ma il ciclo gira ancora → <strong>l'ultimo record entra due volte</strong> (o entra spazzatura). I file hanno esattamente 10 righe: è fatto apposta.</p>
+      <div class="fix">
+        ✅ <strong>Difesa:</strong> condiziona il ciclo al valore di ritorno di <code>fscanf</code> (== numero_di_campi). Gestisci anche il file vuoto (lista che resta NULL).
+        <br><br>
+        <code>while (fscanf(fp, "%s %s %d %d", ...) == 4) { /* inserisci */ }</code>
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-title">🪤 2 — Eliminazione che rompe la lista</div>
+      <p>Eliminare un nodo <strong>senza salvare</strong> <code>toNext</code> prima del <code>free</code> → perdi il resto della lista (segfault). La <strong>testa è il caso limite</strong>: se la condizione colpisce il primo nodo serve modificare <code>*head</code> → la funzione deve ricevere <code>Nodo**</code>. Dimenticare il <code>free</code> nel task 5 o farlo due volte (double free).</p>
+      <div class="fix">
+        ✅ <strong>Pattern corretto:</strong><br>
+        <code>Nodo *del = corrente; corrente = corrente->next; free(del);</code><br>
+        Gestisci la testa separatamente. Un solo <code>free</code> per nodo.
+      </div>
+    </div>
+
+    <div class="trap">
+      <div class="trap-title">🪤 3 — Stringhe: '\0', dimensione e confronti</div>
+      <p>Buffer troppo corto → no spazio per <code>'\0'</code> → buffer overflow. Pulizia degli <code>_</code> fatta dopo aver scritto su file → output sbagliato. Confrontare stringhe con <code>==</code> invece di <code>strcmp(...) == 0</code>.</p>
+      <div class="fix">
+        ✅ <strong>Regole:</strong> dimensiona le stringhe come dice la traccia, termina sempre con <code>'\0'</code>, e per i confronti usa <strong>solo</strong> <code>strcmp()</code>. MAI <code>s1 == s2</code>.
+      </div>
+    </div>
+
+    <h3 class="sub">Warning gcc che fanno perdere punti</h3>
+    <table class="pt">
+      <thead><tr><th>Warning</th><th>Causa tipica</th><th>Gravità</th></tr></thead>
+      <tbody>
+        <tr><td>implicit declaration of function</td><td>manca <code>#include</code> (<code>&lt;stdlib.h&gt;</code>, <code>&lt;string.h&gt;</code>)</td><td>🔴 grave</td></tr>
+        <tr><td>format '%d' expects 'int *'</td><td><code>scanf</code> senza <code>&amp;</code></td><td>🔴 grave</td></tr>
+        <tr><td>control reaches end of non-void function</td><td>manca <code>return</code></td><td>🔴 grave</td></tr>
+        <tr><td>passing argument from incompatible pointer type</td><td>passi <code>Nodo*</code> dove serve <code>Nodo**</code></td><td>🔴 grave</td></tr>
+        <tr><td>'x' may be used uninitialized</td><td>variabile/contatore non inizializzato</td><td>🟡 medio</td></tr>
+        <tr><td>comparison between signed and unsigned</td><td><code>int i</code> confrontato con <code>size_t</code></td><td>🟡 medio</td></tr>
+        <tr><td>unused variable / parameter</td><td>codice morto</td><td>🟢 minore</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <span class="note-icon">💀</span>
+      <p><strong>Leak / segfault non sono warning gcc.</strong> Verifica il Task 5 con:<br>
+      <code>gcc -fsanitize=address,undefined file.c -o prog &amp;&amp; ./prog</code><br>oppure <code>valgrind --leak-check=full ./prog</code></p>
+    </div>
+  </div>
+
+  <!-- ═══════════ ES. 1 ═══════════ -->
+  <div id="tab-es1" class="section" style="display:none">
+    <div class="ex-block ex1">
+      <div class="ex-header">
+        <div class="ex-badge">01</div>
+        <div>
+          <div class="ex-title">
+            <small>Prima Parte — Array di Interi</small>
+            IL RADAR DELLE STELLE
+          </div>
+        </div>
+      </div>
+
+      <p class="txt">Genera un numero casuale tra <strong>1 e 3</strong> (estremi inclusi) e, in base ad esso, riempi un array <code>V</code> di <strong>N = 64</strong> interi chiamando <em>una</em> di queste funzioni (passaggio per riferimento):</p>
+
+      <div class="task-row">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <strong>riempi_quadrati(int[])</strong>
+          <p>Solo quadrati perfetti casuali tra 1 e 144 (cioè 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144).</p>
+        </div>
+        <div class="task-pts">num = 1</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <strong>riempi_negativi(int[])</strong>
+          <p>Numeri casuali tra −50 e −1 (inclusi).</p>
+        </div>
+        <div class="task-pts">num = 2</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <strong>riempi_misto(int[])</strong>
+          <p>Numeri casuali tra −50 e 50 (inclusi).</p>
+        </div>
+        <div class="task-pts">num = 3</div>
+      </div>
+
+      <p class="txt" style="margin-top:1.5rem">Una funzione <code>stampa(int[])</code> mostra l'array (<strong>10 valori per riga</strong>).</p>
+      <p class="txt">Poi chiedi all'utente un carattere tra <code>'p'</code>, <code>'i'</code>, <code>'d'</code>, con <strong>gestione errore</strong> (ripeti finché non è valido):</p>
+
+      <div class="task-row">
+        <div class="task-num">p</div>
+        <div class="task-body">
+          <strong>Positivi</strong>
+          <p>Conta e stampa quanti elementi sono strettamente <code>&gt; 0</code>.</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">i</div>
+        <div class="task-body">
+          <strong>Inverti</strong>
+          <p>Cambia segno a tutti gli elementi e ristampa l'array.</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">d</div>
+        <div class="task-body">
+          <strong>Distanza</strong>
+          <p>Stampa la differenza tra il valore massimo e il minimo dell'array.</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+
+      <h3 class="sub">Esempio di esecuzione (num = 2)</h3>
+      <pre><code>Numero generato: 2  -> riempi_negativi
+-12  -3 -47  -8 -50  -1 -29 -16 -33  -5
+ -9 -22 -41 -18 ...
+...
+Scegli operazione (p/i/d): <span class="c-str">x</span>
+Carattere non valido. Riprova: <span class="c-str">p</span>
+Elementi positivi: 0</code></pre>
+
+      <h3 class="sub">Vincoli</h3>
+      <ul class="checklist" id="cl-es1">
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>srand(time(NULL))</code> una sola volta nel <code>main</code></li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Nessuna variabile globale</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Ogni operazione in una funzione dedicata che riceve l'array per riferimento</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>riempi_quadrati</code> produce SOLO quadrati tra 1 e 144 (12 valori possibili)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>stampa</code> mostra esattamente 10 valori per riga</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Menu con gestione errore che ripete finché non è valido</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>'p'</code> conta i &gt; 0; <code>'i'</code> inverte segni e ristampa; <code>'d'</code> stampa max − min</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Compila con 0 warning: <code>gcc -std=c99 -Wall -Wextra -pedantic</code></li>
+      </ul>
+      <div class="progress-bar"><div class="progress-fill" id="pf-es1" style="width:0%"></div></div>
+      <div class="progress-label" id="pl-es1">0 / 8</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ES. 2 ═══════════ -->
+  <div id="tab-es2" class="section" style="display:none">
+    <div class="ex-block ex2">
+      <div class="ex-header">
+        <div class="ex-badge">02</div>
+        <div>
+          <div class="ex-title">
+            <small>Prima Parte — Stringhe + Puntatori</small>
+            IL CIFRARIO MANUALE
+          </div>
+        </div>
+      </div>
+
+      <p class="txt">Chiedi all'utente una parola (senza spazi, max <strong>30</strong> caratteri). Implementa SENZA usare nessuna funzione di <code>&lt;string.h&gt;</code> (niente <code>strlen</code>, <code>strcmp</code>, ecc.), gestendo a mano il terminatore <code>'\0'</code>:</p>
+
+      <div class="task-row">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <strong>int lunghezza(char*)</strong>
+          <p>Restituisce la lunghezza scorrendo i caratteri fino a <code>'\0'</code>.</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <strong>int conta_vocali(char*)</strong>
+          <p>Conta quante vocali contiene (a, e, i, o, u, maiuscole e minuscole).</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <strong>void inverti(char*)</strong>
+          <p>Inverte la stringa <strong>in-place</strong> (modifica direttamente senza buffer ausiliari).</p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+      <div class="task-row">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <strong>int is_palindroma(char*)</strong>
+          <p>Restituisce 1 se palindroma (ignorando maiuscole/minuscole), 0 altrimenti. <strong>Non deve modificare la stringa originale.</strong></p>
+        </div>
+        <div class="task-pts">—</div>
+      </div>
+
+      <h3 class="sub">Esempio di esecuzione</h3>
+      <pre><code>Inserisci una parola: <span class="c-str">Anna</span>
+Lunghezza: 4
+Vocali: 2
+Invertita: annA
+È palindroma? SI</code></pre>
+
+      <div class="note"><span class="note-icon">💡</span><p><strong>Suggerimento per is_palindroma senza modificare:</strong> non invertire la stringa. Usa due indici (inizio e fine) e scorri verso il centro confrontando carattere per carattere, normalizzando il case con <code>tolower()</code> da <code>&lt;ctype.h&gt;</code> (non è <code>string.h</code>, è permessa).</p></div>
+
+      <h3 class="sub">Vincoli</h3>
+      <ul class="checklist" id="cl-es2">
+        <li><input type="checkbox" onchange="updateCL(this)"> Nessun <code>#include &lt;string.h&gt;</code></li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Buffer di almeno 31 caratteri (<code>char parola[31]</code>)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>lunghezza("Anna") == 4</code> ✓</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>conta_vocali("Anna") == 2</code> ✓ (A e a)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>inverti("Anna")</code> produce <code>"annA"</code> in-place ✓</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>is_palindroma("Anna") == 1</code> (case-insensitive) ✓</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Nessuna lettura oltre <code>'\0'</code></li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Compila con 0 warning: <code>gcc -std=c99 -Wall -Wextra -pedantic</code></li>
+      </ul>
+      <div class="progress-bar"><div class="progress-fill" id="pf-es2" style="width:0%"></div></div>
+      <div class="progress-label" id="pl-es2">0 / 8</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ BOSS ═══════════ -->
+  <div id="tab-boss" class="section" style="display:none">
+    <div class="ex-block boss">
+      <div class="ex-header">
+        <div class="ex-badge boss-badge">👑</div>
+        <div>
+          <div class="ex-title">
+            <small>Seconda Parte — Lista Collegata</small>
+            LE VETTE DEL MONDO <span class="ex-pts">33 punti</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="txt">Dato il file <code>vette.txt</code> (10 record): <code>NOME_VETTA CATENA ANNO ALT_M</code> — separati da spazio, <code>_</code> nelle stringhe.</p>
+
+      <h3 class="sub">vette.txt — copia e crea nel main()</h3>
+      <div class="pre-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+        <pre><code>Everest Himalaya 1953 8849
+K2 Karakorum 1954 8611
+Kangchenjunga Himalaya 1955 8586
+Nanga_Parbat Himalaya 1953 8126
+Aconcagua Ande 1897 6961
+Denali Rocciose 1913 6190
+Kilimanjaro Africa 1889 5895
+Elbrus Caucaso 1874 5642
+Monte_Bianco Alpi 1786 4808
+Cervino Alpi 1865 4478</code></pre>
+      </div>
+
+      <div class="note">
+        <span class="note-icon">📝</span>
+        <p>Formato di stampa / scrittura su file per ogni vetta:<br>
+        <code>Nome | Catena | Anno | Altitudine m</code><br>
+        (con gli <code>_</code> già sostituiti da spazi — es. <code>Nanga Parbat | Himalaya | 1953 | 8126 m</code>)</p>
+      </div>
+
+      <!-- TASK 1 -->
+      <h3 class="sub">Task 1 — Struct (3 pt)</h3>
+      <div class="task-row">
+        <div class="task-num">1</div>
+        <div class="task-body">
+          <strong>Definire struct Vetta</strong>
+          <p><code>nome[100]</code>, <code>catena[100]</code>, <code>anno</code> (int), <code>altitudine</code> (int).</p>
+        </div>
+        <div class="task-pts">3 pt</div>
+      </div>
+
+      <!-- TASK 2 -->
+      <h3 class="sub">Task 2 — Caricamento (9 pt)</h3>
+      <div class="task-row">
+        <div class="task-num">2</div>
+        <div class="task-body">
+          <strong>File → array dinamico → lista (inserimento in CODA)</strong>
+          <p>1. Leggi il file in un array dinamico <code>Vetta*</code> allocato con <code>malloc</code>.<br>
+          2. <strong>Prima di inserire in lista</strong>, sostituisci ogni <code>_</code> con spazio in <code>nome</code> e <code>catena</code>.<br>
+          3. Inserisci in lista (inserimento <strong>TASSATIVAMENTE in coda</strong>).<br>
+          4. Stampa la lista (uguale all'ordine del file).</p>
+        </div>
+        <div class="task-pts">9 pt</div>
+      </div>
+
+      <div class="note"><span class="note-icon">⚡</span><p><strong>Protezione EOF:</strong> <code>while (fscanf(fp, "%s %s %d %d", ...) == 4)</code> — non usare <code>!feof()</code>.</p></div>
+
+      <!-- TASK 3 -->
+      <h3 class="sub">Task 3 — Ordinamento sulla lista (8 pt)</h3>
+      <div class="task-row">
+        <div class="task-num">3</div>
+        <div class="task-body">
+          <strong>Ordina direttamente la lista per altitudine decrescente</strong>
+          <p>Senza array di supporto. Dopo l'ordinamento stampa la lista (da Everest in cima a Cervino in fondo).</p>
+        </div>
+        <div class="task-pts">8 pt</div>
+      </div>
+
+      <h3 class="sub" style="margin-top:.5rem">Ordine atteso dopo Task 3</h3>
+      <pre><code>Everest | Himalaya | 1953 | 8849 m
+K2 | Karakorum | 1954 | 8611 m
+Kangchenjunga | Himalaya | 1955 | 8586 m
+Nanga Parbat | Himalaya | 1953 | 8126 m
+Aconcagua | Ande | 1897 | 6961 m
+Denali | Rocciose | 1913 | 6190 m
+Kilimanjaro | Africa | 1889 | 5895 m
+Elbrus | Caucaso | 1874 | 5642 m
+Monte Bianco | Alpi | 1786 | 4808 m
+Cervino | Alpi | 1865 | 4478 m</code></pre>
+
+      <!-- TASK 4 -->
+      <h3 class="sub">Task 4 — Eliminazione + scrittura file (10 pt)</h3>
+      <div class="task-row">
+        <div class="task-num">4</div>
+        <div class="task-body">
+          <strong>Elimina vette con altitudine &lt; 5000 m. Stampa lista aggiornata.</strong>
+          <p>→ Monte Bianco (4808) e Cervino (4478) vengono eliminati. Rimangono <strong>8 vette</strong>.<br><br>
+          Poi scrivi due file:<br>
+          <code>ottomila.txt</code> — vette con altitudine ≥ 8000 m.<br>
+          <code>catene_ripetute.txt</code> — vette la cui catena compare <strong>più di una volta</strong> nella lista aggiornata (conteggio calcolato da codice).</p>
+        </div>
+        <div class="task-pts">10 pt</div>
+      </div>
+
+      <h3 class="sub">Output atteso — ottomila.txt (4 righe)</h3>
+      <pre><code>Everest | Himalaya | 1953 | 8849 m
+K2 | Karakorum | 1954 | 8611 m
+Kangchenjunga | Himalaya | 1955 | 8586 m
+Nanga Parbat | Himalaya | 1953 | 8126 m</code></pre>
+
+      <h3 class="sub">Output atteso — catene_ripetute.txt (3 righe)</h3>
+      <pre><code>Everest | Himalaya | 1953 | 8849 m
+Kangchenjunga | Himalaya | 1955 | 8586 m
+Nanga Parbat | Himalaya | 1953 | 8126 m</code></pre>
+
+      <div class="note"><span class="note-icon">💡</span><p>Solo <strong>Himalaya</strong> compare 3 volte → le 3 vette vanno in <code>catene_ripetute.txt</code>. Karakorum (K2), Ande, Rocciose, Africa, Caucaso compaiono una volta sola — non ci vanno.</p></div>
+
+      <!-- TASK 5 -->
+      <h3 class="sub">Task 5 — Free (3 pt)</h3>
+      <div class="task-row">
+        <div class="task-num">5</div>
+        <div class="task-body">
+          <strong>Eliminare tutta la lista (<code>free</code> di ogni nodo)</strong>
+          <p>Zero leak. Verifica con <code>-fsanitize=address</code> o <code>valgrind</code>.</p>
+        </div>
+        <div class="task-pts">3 pt</div>
+      </div>
+
+      <!-- VINCOLI -->
+      <h3 class="sub">Struttura richiesta</h3>
+      <div class="pre-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+        <pre><code><span class="c-kw">typedef</span> <span class="c-kw">struct</span> <span class="c-ty">Nodo</span> {
+    <span class="c-ty">Vetta</span>        <span class="c-op">info</span>;
+    <span class="c-kw">struct</span> <span class="c-ty">Nodo</span> <span class="c-op">*next</span>;
+} <span class="c-ty">Nodo</span>;
+
+<span class="c-cmt">// Firme richieste (Nodo** per modificare la testa)</span>
+<span class="c-ty">void</span> <span class="c-fn">carica_lista</span>(<span class="c-ty">Nodo</span><span class="c-op">**</span> head, <span class="c-ty">Vetta</span><span class="c-op">*</span> arr, <span class="c-ty">int</span> n);
+<span class="c-ty">void</span> <span class="c-fn">stampa_lista</span>(<span class="c-ty">Nodo</span><span class="c-op">*</span>  head);
+<span class="c-ty">void</span> <span class="c-fn">ordina</span>(<span class="c-ty">Nodo</span><span class="c-op">**</span> head);
+<span class="c-ty">void</span> <span class="c-fn">elimina_sotto</span>(<span class="c-ty">Nodo</span><span class="c-op">**</span> head, <span class="c-ty">int</span> soglia);
+<span class="c-ty">void</span> <span class="c-fn">scrivi_ottomila</span>(<span class="c-ty">Nodo</span><span class="c-op">*</span> head);
+<span class="c-ty">void</span> <span class="c-fn">scrivi_catene_ripetute</span>(<span class="c-ty">Nodo</span><span class="c-op">*</span> head);
+<span class="c-ty">void</span> <span class="c-fn">elimina_tutto</span>(<span class="c-ty">Nodo</span><span class="c-op">**</span> head);</code></pre>
+      </div>
+
+      <!-- CHECKLIST BOSS -->
+      <h3 class="sub">Checklist BOSS</h3>
+      <ul class="checklist" id="cl-boss">
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>struct Vetta</code> con i 4 campi (nome[100], catena[100], anno, altitudine)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Lettura robusta (valore di ritorno fscanf == 4, non <code>!feof</code>)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Array dinamico allocato con <code>malloc</code>, poi trasferito in lista</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>_</code> sostituiti con spazi <strong>prima</strong> dell'inserimento in lista</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Inserimento TASSATIVAMENTE in coda; stampa iniziale = ordine del file</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Ordinamento sulla lista per altitudine ↓ (senza array di supporto)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Dopo eliminazione &lt; 5000 m restano 8 vette; stampa aggiornata corretta</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>ottomila.txt</code> = 4 righe (Everest, K2, Kangchenjunga, Nanga Parbat)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> <code>catene_ripetute.txt</code> = 3 righe (le 3 Himalaya — conteggio da codice)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Eliminazione in testa gestita (<code>Nodo**</code>); nessun puntatore perso</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Task 5: lista svuotata, zero leak (AddressSanitizer / valgrind)</li>
+        <li><input type="checkbox" onchange="updateCL(this)"> Codice commentato per ogni task; 0 warning gcc</li>
+      </ul>
+      <div class="progress-bar"><div class="progress-fill" id="pf-boss" style="width:0%"></div></div>
+      <div class="progress-label" id="pl-boss">0 / 12</div>
+
+      <!-- DIFF CMD -->
+      <h3 class="sub">Verifica rapida output</h3>
+      <div class="cmd-box">diff &lt;(sort ottomila.txt) &lt;(sort _output_atteso/ottomila_ATTESO.txt) &amp;&amp; echo "OTTOMILA OK"
+diff &lt;(sort catene_ripetute.txt) &lt;(sort _output_atteso/catene_ripetute_ATTESO.txt) &amp;&amp; echo "CATENE OK"</div>
+    </div>
+  </div>
+
+  <!-- ═══════════ RUBRICA ═══════════ -->
+  <div id="tab-rubrica" class="section" style="display:none">
+    <h2 class="sec"><span>Rubrica</span> e Compilazione</h2>
+
+    <h3 class="sub">Comando di compilazione</h3>
+    <div class="cmd-box">gcc -std=c99 -Wall -Wextra -pedantic file.c -o prog</div>
+    <div class="cmd-box"># Con sanitizer (cerca leak e UB a runtime):
+gcc -std=c99 -Wall -Wextra -pedantic -fsanitize=address,undefined file.c -o prog_san
+./prog_san</div>
+
+    <h3 class="sub">Es.1 — Checklist da 30</h3>
+    <ul class="checklist" id="cl-r1">
+      <li><input type="checkbox" onchange="updateCL(this)"> Numero generato 1–3 e funzione giusta chiamata</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>riempi_quadrati</code> produce SOLO quadrati tra 1 e 144</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>riempi_negativi</code> solo −50..−1; <code>riempi_misto</code> copre −50..50</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>stampa</code>: 64 valori, 10 per riga</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Menu con gestione errore (ripete finché non valido)</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>'p'</code> conta &gt; 0; <code>'i'</code> inverte segni + ristampa; <code>'d'</code> max − min</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>srand(time(NULL))</code> una sola volta; array per riferimento</li>
+    </ul>
+    <div class="progress-bar"><div class="progress-fill" id="pf-r1" style="width:0%"></div></div>
+    <div class="progress-label" id="pl-r1">0 / 7</div>
+
+    <h3 class="sub">Es.2 — Checklist da 30</h3>
+    <ul class="checklist" id="cl-r2">
+      <li><input type="checkbox" onchange="updateCL(this)"> Nessun <code>#include &lt;string.h&gt;</code></li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>lunghezza</code>: scansiona fino a <code>'\0'</code>, "Anna" → 4</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>conta_vocali</code>: maiuscole e minuscole, "Anna" → 2</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>inverti</code>: modifica in-place, "Anna" → "annA"</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>is_palindroma</code>: case-insensitive, non altera originale, "Anna" → 1</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Buffer ≥ 31 caratteri; nessuna lettura oltre <code>'\0'</code></li>
+    </ul>
+    <div class="progress-bar"><div class="progress-fill" id="pf-r2" style="width:0%"></div></div>
+    <div class="progress-label" id="pl-r2">0 / 6</div>
+
+    <h3 class="sub">Es.3 BOSS — Checklist da 33</h3>
+    <ul class="checklist" id="cl-r3">
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>struct Vetta</code> con 4 campi corretti</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Lettura robusta (return di fscanf == 4)</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Array dinamico con <code>malloc</code></li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>_</code> → spazio PRIMA dell'inserimento</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Inserimento in coda + stampa iniziale</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Ordinamento sulla lista per altitudine ↓</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Stampa post-ordinamento corretta</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Eliminazione &lt; 5000 + stampa aggiornata (8 vette)</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>ottomila.txt</code> = 4 righe — diff OK</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> <code>catene_ripetute.txt</code> = 3 righe — diff OK</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Gestione testa + <code>Nodo**</code> corretto</li>
+      <li><input type="checkbox" onchange="updateCL(this)"> Task 5: zero leak — sanitizer pulito</li>
+    </ul>
+    <div class="progress-bar"><div class="progress-fill" id="pf-r3" style="width:0%"></div></div>
+    <div class="progress-label" id="pl-r3">0 / 12</div>
+
+    <div class="note" style="margin-top:2rem">
+      <span class="note-icon">💪</span>
+      <p>Quando hai scritto le soluzioni, <strong>chiedimi il confronto</strong> esercizio per esercizio. Ti mostro la mia implementazione così puoi vedere dove differisce dalla tua.</p>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<script>
+// TAB SWITCH
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).style.display = '';
+  event.currentTarget.classList.add('active');
+}
+
+// CHECKLIST PROGRESS
+function updateCL(cb) {
+  const list = cb.closest('.checklist');
+  if (!list) return;
+  const id = list.id;
+  const all = list.querySelectorAll('input[type=checkbox]');
+  const done = list.querySelectorAll('input[type=checkbox]:checked');
+  const pct = Math.round(done.length / all.length * 100);
+  const pfx = id.replace('cl-', 'pf-');
+  const plx = id.replace('cl-', 'pl-');
+  const pf = document.getElementById(pfx);
+  const pl = document.getElementById(plx);
+  if (pf) pf.style.width = pct + '%';
+  if (pl) pl.textContent = done.length + ' / ' + all.length;
+  cb.closest('li').classList.toggle('done', cb.checked);
+  // persist
+  const key = 'cl_' + id + '_' + Array.from(all).indexOf(cb);
+  localStorage.setItem(key, cb.checked ? '1' : '0');
+}
+
+// RESTORE CHECKBOXES
+function restoreCL() {
+  document.querySelectorAll('.checklist').forEach(list => {
+    const id = list.id;
+    const all = list.querySelectorAll('input[type=checkbox]');
+    let done = 0;
+    all.forEach((cb, i) => {
+      const v = localStorage.getItem('cl_' + id + '_' + i);
+      if (v === '1') { cb.checked = true; cb.closest('li').classList.add('done'); done++; }
+    });
+    const pct = all.length ? Math.round(done / all.length * 100) : 0;
+    const pfx = id.replace('cl-', 'pf-');
+    const plx = id.replace('cl-', 'pl-');
+    const pf = document.getElementById(pfx);
+    const pl = document.getElementById(plx);
+    if (pf) pf.style.width = pct + '%';
+    if (pl) pl.textContent = done + ' / ' + all.length;
+  });
+}
+restoreCL();
+
+// COPY
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'COPIATO!'; btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'COPIA'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
