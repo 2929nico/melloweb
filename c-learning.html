@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impara il C — Mellow Dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --p0: #0a0010; --p1: #1e0040; --p2: #3b0764; --p3: #5b21b6;
+      --p4: #7c3aed; --p5: #a78bfa; --p6: #ddd6fe;
+      --green: #10b981; --green-light: #34d399;
+      --red: #ef4444; --yellow: #f59e0b;
+      --code-bg: #0d0020; --white: #fff;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--p0); color: var(--white); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 0 5%; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(10,0,16,0.9); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(167,139,250,0.15);
+    }
+    .nav-logo { font-family: 'Bebas Neue'; font-size: 1.4rem; color: var(--white); text-decoration: none; letter-spacing: 0.05em; }
+    .nav-logo em { color: var(--p5); font-style: normal; }
+    .nav-tabs { display: flex; gap: 0.3rem; }
+    .nav-tab { padding: 6px 14px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.45); text-decoration: none; border: 1px solid transparent; transition: all .2s; cursor: pointer; background: none; }
+    .nav-tab:hover, .nav-tab.active { color: var(--p5); border-color: rgba(167,139,250,0.3); background: rgba(124,58,237,0.1); }
+
+    /* LAYOUT */
+    .main { display: flex; padding-top: 60px; min-height: 100vh; }
+    .sidebar {
+      width: 230px; flex-shrink: 0; position: sticky; top: 60px;
+      height: calc(100vh - 60px); overflow-y: auto;
+      background: rgba(30,0,64,0.5); border-right: 1px solid rgba(167,139,250,0.1);
+      padding: 1.5rem 0;
+    }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--p3); }
+    .sidebar-section { margin-bottom: 1.5rem; }
+    .sidebar-title { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--p5); padding: 0 1.2rem; margin-bottom: 0.4rem; }
+    .sidebar-link { display: block; padding: 0.4rem 1.2rem; font-size: 0.8rem; color: rgba(255,255,255,0.4); text-decoration: none; transition: color .15s, background .15s; border-left: 2px solid transparent; }
+    .sidebar-link:hover { color: var(--white); background: rgba(124,58,237,0.1); border-left-color: var(--p4); }
+    .sidebar-link.active { color: var(--p5); border-left-color: var(--p5); background: rgba(124,58,237,0.08); }
+
+    /* CONTENT */
+    .content { flex: 1; padding: 3rem 4% 6rem; max-width: 900px; }
+
+    h1.page-title { font-family: 'Bebas Neue'; font-size: clamp(3rem,6vw,5rem); letter-spacing: 0.03em; line-height: 1; color: var(--white); margin-bottom: 0.5rem; }
+    h1.page-title em { color: var(--p5); font-style: normal; }
+    .page-sub { font-size: 1rem; color: rgba(255,255,255,0.45); margin-bottom: 3rem; line-height: 1.7; max-width: 540px; }
+
+    /* SECTIONS */
+    .section { margin-bottom: 5rem; }
+    .section-anchor { scroll-margin-top: 80px; }
+    h2.sec-h { font-family: 'Bebas Neue'; font-size: 2.2rem; letter-spacing: 0.05em; color: var(--white); margin-bottom: 0.3rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(167,139,250,0.15); }
+    h2.sec-h span { color: var(--p5); }
+    h3.sub-h { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--p5); margin: 2rem 0 0.8rem; }
+    p.desc { font-size: 0.9rem; color: rgba(255,255,255,0.55); line-height: 1.8; margin-bottom: 1rem; }
+
+    /* CODE BLOCKS */
+    pre {
+      background: var(--code-bg); border: 1px solid rgba(167,139,250,0.15);
+      border-radius: 10px; padding: 1.2rem 1.4rem; overflow-x: auto;
+      margin-bottom: 1rem; position: relative;
+    }
+    pre code { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.75; color: #c4b5fd; }
+    .c-kw   { color: #f472b6; font-weight: 600; }   /* keywords: if, for, return */
+    .c-type { color: #60a5fa; }                       /* int, char, void */
+    .c-fn   { color: #34d399; }                       /* function names */
+    .c-str  { color: #fbbf24; }                       /* strings */
+    .c-num  { color: #fb923c; }                       /* numbers */
+    .c-cmt  { color: #4b5563; font-style: italic; }  /* comments */
+    .c-pre  { color: #a78bfa; }                       /* preprocessor */
+    .c-op   { color: #f9a8d4; }                       /* operators */
+    .c-var  { color: #e2e8f0; }                       /* variables */
+
+    /* COPY BUTTON */
+    .pre-wrap { position: relative; }
+    .copy-btn {
+      position: absolute; top: 0.6rem; right: 0.6rem;
+      background: rgba(124,58,237,0.25); border: 1px solid rgba(167,139,250,0.2);
+      color: var(--p6); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 4px 10px; border-radius: 4px; cursor: pointer; transition: background .2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .copy-btn:hover { background: rgba(124,58,237,0.5); }
+    .copy-btn.copied { color: var(--green-light); border-color: rgba(52,211,153,0.4); }
+
+    /* CARDS GRID */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .card {
+      background: rgba(30,0,64,0.4); border: 1px solid rgba(167,139,250,0.12);
+      border-radius: 10px; padding: 1.2rem 1.4rem;
+      transition: border-color .25s, background .25s, transform .25s;
+    }
+    .card:hover { border-color: rgba(167,139,250,0.35); background: rgba(91,33,182,0.15); transform: translateY(-2px); }
+    .card-title { font-size: 0.8rem; font-weight: 800; color: var(--white); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem; }
+    .card-title .tag { font-size: 0.6rem; padding: 2px 8px; border-radius: 4px; font-weight: 700; letter-spacing: 0.08em; }
+    .tag-type  { background: rgba(96,165,250,0.15); color: #60a5fa; border: 1px solid rgba(96,165,250,0.25); }
+    .tag-fn    { background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+    .tag-ptr   { background: rgba(244,114,182,0.12); color: #f472b6; border: 1px solid rgba(244,114,182,0.25); }
+    .card code { font-family: 'JetBrains Mono'; font-size: 0.78rem; color: #a78bfa; }
+    .card p { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-top: 0.4rem; line-height: 1.5; }
+
+    /* SYNTAX BOX */
+    .syntax-box {
+      background: rgba(124,58,237,0.08); border: 1px solid rgba(167,139,250,0.2);
+      border-left: 3px solid var(--p4); border-radius: 0 8px 8px 0;
+      padding: 0.9rem 1.2rem; margin-bottom: 1rem;
+      font-family: 'JetBrains Mono'; font-size: 0.82rem; color: #c4b5fd;
+      line-height: 1.8;
+    }
+    .syntax-box .ph { color: rgba(167,139,250,0.5); font-style: italic; }
+
+    /* TABLE */
+    .ref-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+    .ref-table th { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--p5); text-align: left; padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(167,139,250,0.2); }
+    .ref-table td { font-size: 0.82rem; padding: 0.55rem 0.8rem; border-bottom: 1px solid rgba(167,139,250,0.07); color: rgba(255,255,255,0.7); vertical-align: top; }
+    .ref-table td:first-child { font-family: 'JetBrains Mono'; font-size: 0.78rem; color: #60a5fa; white-space: nowrap; }
+    .ref-table tr:hover td { background: rgba(124,58,237,0.05); }
+
+    /* FLASHCARDS */
+    #flashcards-view { display: none; }
+    .fc-wrap { max-width: 600px; margin: 0 auto; }
+    .fc-counter { text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-bottom: 1.5rem; letter-spacing: 0.1em; }
+    .fc-card {
+      background: rgba(30,0,64,0.6); border: 1px solid rgba(167,139,250,0.2);
+      border-radius: 14px; padding: 2.5rem; min-height: 220px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; cursor: pointer; transition: transform .15s, box-shadow .15s;
+      position: relative; perspective: 1000px;
+    }
+    .fc-card:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .fc-question { font-size: 1.1rem; font-weight: 700; color: var(--white); line-height: 1.5; }
+    .fc-answer { display: none; margin-top: 1.2rem; font-family: 'JetBrains Mono'; font-size: 0.85rem; color: var(--p5); line-height: 1.8; background: rgba(0,0,0,0.3); padding: 1rem 1.4rem; border-radius: 8px; width: 100%; text-align: left; }
+    .fc-hint { font-size: 0.7rem; color: rgba(255,255,255,0.2); margin-top: 1.5rem; }
+    .fc-btns { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+    .fc-btn { padding: 10px 28px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.05em; border: none; cursor: pointer; transition: transform .15s, opacity .2s; }
+    .fc-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+    .fc-prev { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+    .fc-next { background: var(--p4); color: var(--white); }
+    .fc-show { background: rgba(52,211,153,0.15); color: var(--green-light); border: 1px solid rgba(52,211,153,0.3) !important; }
+    .fc-progress { display: flex; gap: 4px; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .fc-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.1); transition: background .3s; }
+    .fc-dot.seen { background: var(--p4); }
+    .fc-dot.current { background: var(--p5); transform: scale(1.3); }
+
+    /* ALERT / NOTE */
+    .note {
+      display: flex; gap: 0.8rem; align-items: flex-start;
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 8px; padding: 0.9rem 1.1rem; margin-bottom: 1rem;
+    }
+    .note-icon { font-size: 1rem; flex-shrink: 0; }
+    .note p { font-size: 0.82rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+    .note strong { color: #fbbf24; }
+
+    /* QUIZ */
+    .quiz-block { background: rgba(30,0,64,0.4); border: 1px solid rgba(167,139,250,0.15); border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; }
+    .quiz-q { font-size: 0.9rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+    .quiz-opt { background: rgba(0,0,0,0.3); border: 1px solid rgba(167,139,250,0.15); border-radius: 6px; padding: 0.7rem 1rem; font-size: 0.82rem; font-family: 'JetBrains Mono'; color: rgba(255,255,255,0.6); cursor: pointer; transition: all .2s; }
+    .quiz-opt:hover { border-color: var(--p5); color: var(--white); }
+    .quiz-opt.correct { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green-light); }
+    .quiz-opt.wrong { background: rgba(239,68,68,0.1); border-color: var(--red); color: #f87171; }
+    .quiz-feedback { display: none; font-size: 0.8rem; margin-top: 0.8rem; padding: 0.6rem 0.9rem; border-radius: 6px; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: rgba(16,185,129,0.12); color: var(--green-light); }
+    .quiz-feedback.fail { background: rgba(239,68,68,0.1); color: #f87171; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--p0); }
+    ::-webkit-scrollbar-thumb { background: var(--p3); border-radius: 3px; }
+
+    /* MOBILE */
+    @media (max-width: 720px) {
+      .sidebar { display: none; }
+      .content { padding: 2rem 5% 5rem; }
+      .cards { grid-template-columns: 1fr; }
+    }
+
+    /* TAB VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">MELLOW <em>DEV</em></a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('ref')">Reference</button>
+    <button class="nav-tab" onclick="switchView('flashcards')">Flashcard</button>
+    <button class="nav-tab" onclick="switchView('quiz')">Quiz</button>
+  </div>
+</nav>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Base</div>
+      <a href="#struttura" class="sidebar-link">Struttura programma</a>
+      <a href="#tipi" class="sidebar-link">Tipi di dati</a>
+      <a href="#operatori" class="sidebar-link">Operatori</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Controllo</div>
+      <a href="#condizioni" class="sidebar-link">if / else / switch</a>
+      <a href="#cicli" class="sidebar-link">for / while / do-while</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Funzioni</div>
+      <a href="#funzioni" class="sidebar-link">Dichiarazione & def.</a>
+      <a href="#prototipo" class="sidebar-link">Prototipo</a>
+      <a href="#ricorsione" class="sidebar-link">Ricorsione</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Dati</div>
+      <a href="#array" class="sidebar-link">Array</a>
+      <a href="#stringhe" class="sidebar-link">Stringhe</a>
+      <a href="#struct" class="sidebar-link">Struct</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Puntatori</div>
+      <a href="#puntatori" class="sidebar-link">Puntatori base</a>
+      <a href="#ptr-array" class="sidebar-link">Puntatori & array</a>
+      <a href="#ptr-fn" class="sidebar-link">Puntatori a funzioni</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Memoria</div>
+      <a href="#memoria" class="sidebar-link">malloc / free</a>
+      <a href="#scope" class="sidebar-link">Scope & lifetime</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Standard Lib</div>
+      <a href="#stdio" class="sidebar-link">stdio.h</a>
+      <a href="#stdlib" class="sidebar-link">stdlib.h</a>
+      <a href="#string-h" class="sidebar-link">string.h</a>
+      <a href="#math" class="sidebar-link">math.h</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="content">
+
+    <!-- ========== REFERENCE VIEW ========== -->
+    <div class="view active" id="ref-view">
+      <h1 class="page-title">IMPARA <em>IL C</em></h1>
+      <p class="page-sub">Reference completa, esempi pronti, sintassi scolpita nel cervello. Usa le flashcard e il quiz per memorizzare.</p>
+
+      <!-- STRUTTURA -->
+      <div class="section section-anchor" id="struttura">
+        <h2 class="sec-h">Struttura del <span>Programma</span></h2>
+        <p class="desc">Ogni programma C parte sempre da <code>main()</code>. Le direttive <code>#include</code> importano le librerie standard.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-pre">#include</span> <span class="c-str">&lt;stdio.h&gt;</span>
+<span class="c-pre">#include</span> <span class="c-str">&lt;stdlib.h&gt;</span>
+
+<span class="c-type">int</span> <span class="c-fn">main</span>(<span class="c-type">void</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"Ciao, mondo!\n"</span>);
+    <span class="c-kw">return</span> <span class="c-num">0</span>;
+}</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-icon">⚡</span>
+          <p><strong>Regola d'oro:</strong> <code>main()</code> ritorna <code>0</code> se tutto va bene. Un valore diverso segnala un errore al sistema operativo.</p>
+        </div>
+      </div>
+
+      <!-- TIPI -->
+      <div class="section section-anchor" id="tipi">
+        <h2 class="sec-h">Tipi di <span>Dati</span></h2>
+        <table class="ref-table">
+          <thead><tr><th>Tipo</th><th>Dimensione</th><th>Range / Note</th><th>Esempio</th></tr></thead>
+          <tbody>
+            <tr><td>char</td><td>1 byte</td><td>-128 … 127 (o carattere ASCII)</td><td><code>char c = 'A';</code></td></tr>
+            <tr><td>unsigned char</td><td>1 byte</td><td>0 … 255</td><td><code>unsigned char b = 255;</code></td></tr>
+            <tr><td>short</td><td>2 byte</td><td>-32768 … 32767</td><td><code>short s = 1000;</code></td></tr>
+            <tr><td>int</td><td>4 byte</td><td>~-2.1M … 2.1M</td><td><code>int n = 42;</code></td></tr>
+            <tr><td>long</td><td>4/8 byte</td><td>dipende dalla piattaforma</td><td><code>long l = 1000000L;</code></td></tr>
+            <tr><td>long long</td><td>8 byte</td><td>±9.2 × 10¹⁸</td><td><code>long long ll = 1LL;</code></td></tr>
+            <tr><td>float</td><td>4 byte</td><td>~6-7 cifre significative</td><td><code>float f = 3.14f;</code></td></tr>
+            <tr><td>double</td><td>8 byte</td><td>~15 cifre significative</td><td><code>double d = 3.14159;</code></td></tr>
+            <tr><td>void</td><td>—</td><td>nessun valore / tipo generico</td><td><code>void *ptr;</code></td></tr>
+          </tbody>
+        </table>
+        <h3 class="sub-h">Formato printf / scanf</h3>
+        <table class="ref-table">
+          <thead><tr><th>Specificatore</th><th>Tipo</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>%d / %i</td><td>int</td><td>intero decimale con segno</td></tr>
+            <tr><td>%u</td><td>unsigned int</td><td>intero senza segno</td></tr>
+            <tr><td>%ld</td><td>long</td><td>long int</td></tr>
+            <tr><td>%lld</td><td>long long</td><td>long long int</td></tr>
+            <tr><td>%f</td><td>float / double</td><td>virgola mobile</td></tr>
+            <tr><td>%lf</td><td>double (scanf)</td><td>usa %lf con scanf per double</td></tr>
+            <tr><td>%e</td><td>double</td><td>notazione esponenziale</td></tr>
+            <tr><td>%c</td><td>char</td><td>carattere singolo</td></tr>
+            <tr><td>%s</td><td>char*</td><td>stringa (fino a '\0')</td></tr>
+            <tr><td>%p</td><td>void*</td><td>indirizzo puntatore</td></tr>
+            <tr><td>%x / %X</td><td>int</td><td>esadecimale minusc./maiusc.</td></tr>
+            <tr><td>%%</td><td>—</td><td>stampa il carattere %</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- OPERATORI -->
+      <div class="section section-anchor" id="operatori">
+        <h2 class="sec-h"><span>Operatori</span></h2>
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Aritmetici</div>
+            <p><code>+  -  *  /  %</code><br><br>
+            La divisione tra interi tronca: <code>7/2 == 3</code><br>
+            Il modulo: <code>7%2 == 1</code></p>
+          </div>
+          <div class="card">
+            <div class="card-title">Confronto</div>
+            <p><code>==  !=  &lt;  &gt;  &lt;=  &gt;=</code><br><br>
+            Ritornano <code>1</code> (vero) o <code>0</code> (falso).<br>
+            <strong>Attenzione:</strong> <code>=</code> assegna, <code>==</code> confronta!</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Logici</div>
+            <p><code>&amp;&amp;</code> AND — <code>||</code> OR — <code>!</code> NOT<br><br>
+            Corto-circuitati: <code>a &amp;&amp; b</code> non valuta <code>b</code> se <code>a</code> è falso.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Bit a bit</div>
+            <p><code>&amp;  |  ^  ~  &lt;&lt;  &gt;&gt;</code><br><br>
+            <code>n &lt;&lt; 1</code> = n × 2 &nbsp;|&nbsp; <code>n &gt;&gt; 1</code> = n / 2<br>
+            <code>n &amp; 1</code> = controlla bit meno significativo</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Assegnamento</div>
+            <p><code>= += -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code><br><br>
+            <code>x += 3</code> equivale a <code>x = x + 3</code></p>
+          </div>
+          <div class="card">
+            <div class="card-title">Incremento / Decremento</div>
+            <p><code>++x</code> pre-incremento (usa poi ritorna)<br>
+            <code>x++</code> post-incremento (ritorna poi usa)<br>
+            <code>--x</code> / <code>x--</code> idem per decremento</p>
+          </div>
+        </div>
+        <h3 class="sub-h">Operatore ternario</h3>
+        <div class="syntax-box"><span class="c-var">risultato</span> <span class="c-op">=</span> (<span class="ph">condizione</span>) <span class="c-op">?</span> <span class="ph">valore_se_vero</span> <span class="c-op">:</span> <span class="ph">valore_se_falso</span>;</div>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-type">int</span> <span class="c-var">max</span> <span class="c-op">=</span> (<span class="c-var">a</span> <span class="c-op">&gt;</span> <span class="c-var">b</span>) <span class="c-op">?</span> <span class="c-var">a</span> <span class="c-op">:</span> <span class="c-var">b</span>;</code></pre>
+        </div>
+      </div>
+
+      <!-- CONDIZIONI -->
+      <div class="section section-anchor" id="condizioni">
+        <h2 class="sec-h">Condizioni — <span>if / else / switch</span></h2>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-kw">if</span> (<span class="c-var">x</span> <span class="c-op">&gt;</span> <span class="c-num">0</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"positivo\n"</span>);
+} <span class="c-kw">else if</span> (<span class="c-var">x</span> <span class="c-op">==</span> <span class="c-num">0</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"zero\n"</span>);
+} <span class="c-kw">else</span> {
+    <span class="c-fn">printf</span>(<span class="c-str">"negativo\n"</span>);
+}
+
+<span class="c-kw">switch</span> (<span class="c-var">giorno</span>) {
+    <span class="c-kw">case</span> <span class="c-num">1</span>:  <span class="c-fn">printf</span>(<span class="c-str">"Lunedì\n"</span>);   <span class="c-kw">break</span>;
+    <span class="c-kw">case</span> <span class="c-num">2</span>:  <span class="c-fn">printf</span>(<span class="c-str">"Martedì\n"</span>);  <span class="c-kw">break</span>;
+    <span class="c-kw">default</span>: <span class="c-fn">printf</span>(<span class="c-str">"Altro\n"</span>);    <span class="c-kw">break</span>;
+}</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-icon">⚠️</span>
+          <p><strong>Senza break</strong> in switch, l'esecuzione cade nel case successivo (fall-through). Quasi sempre è un bug.</p>
+        </div>
+      </div>
+
+      <!-- CICLI -->
+      <div class="section section-anchor" id="cicli">
+        <h2 class="sec-h">Cicli — <span>for / while / do-while</span></h2>
+        <h3 class="sub-h">for</h3>
+        <div class="syntax-box"><span class="c-kw">for</span> (<span class="ph">init</span>; <span class="ph">condizione</span>; <span class="ph">aggiornamento</span>) { <span class="ph">corpo</span> }</div>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-kw">for</span> (<span class="c-type">int</span> <span class="c-var">i</span> <span class="c-op">=</span> <span class="c-num">0</span>; <span class="c-var">i</span> <span class="c-op">&lt;</span> <span class="c-num">10</span>; <span class="c-var">i</span><span class="c-op">++</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">i</span>);
+}</code></pre>
+        </div>
+        <h3 class="sub-h">while</h3>
+        <div class="syntax-box"><span class="c-kw">while</span> (<span class="ph">condizione</span>) { <span class="ph">corpo</span> }</div>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-type">int</span> <span class="c-var">n</span> <span class="c-op">=</span> <span class="c-num">1</span>;
+<span class="c-kw">while</span> (<span class="c-var">n</span> <span class="c-op">&lt;=</span> <span class="c-num">100</span>) {
+    <span class="c-var">n</span> <span class="c-op">*=</span> <span class="c-num">2</span>;
+}</code></pre>
+        </div>
+        <h3 class="sub-h">do-while — esegue almeno una volta</h3>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-type">int</span> <span class="c-var">scelta</span>;
+<span class="c-kw">do</span> {
+    <span class="c-fn">printf</span>(<span class="c-str">"Inserisci 1-3: "</span>);
+    <span class="c-fn">scanf</span>(<span class="c-str">"%d"</span>, <span class="c-op">&</span><span class="c-var">scelta</span>);
+} <span class="c-kw">while</span> (<span class="c-var">scelta</span> <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-op">||</span> <span class="c-var">scelta</span> <span class="c-op">&gt;</span> <span class="c-num">3</span>);</code></pre>
+        </div>
+        <h3 class="sub-h">break e continue</h3>
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">break</div>
+            <p>Esce immediatamente dal ciclo (o da switch) in cui si trova.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">continue</div>
+            <p>Salta al prossimo giro del ciclo, ignorando il resto del corpo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FUNZIONI -->
+      <div class="section section-anchor" id="funzioni">
+        <h2 class="sec-h"><span>Funzioni</span></h2>
+        <p class="desc">Una funzione ha: tipo di ritorno, nome, parametri e corpo. Se non ritorna nulla usa <code>void</code>.</p>
+        <div class="syntax-box">
+<span class="c-type"><span class="ph">tipo_ritorno</span></span> <span class="c-fn"><span class="ph">nome_funzione</span></span>(<span class="c-type"><span class="ph">tipo1</span></span> <span class="c-var"><span class="ph">param1</span></span>, <span class="c-type"><span class="ph">tipo2</span></span> <span class="c-var"><span class="ph">param2</span></span>) {
+    <span class="ph">/* corpo */</span>
+    <span class="c-kw">return</span> <span class="ph">valore</span>;  <span class="c-cmt">// ometti se void</span>
+}
+        </div>
+        <h3 class="sub-h">Esempi concreti</h3>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Funzione che somma due interi</span>
+<span class="c-type">int</span> <span class="c-fn">somma</span>(<span class="c-type">int</span> <span class="c-var">a</span>, <span class="c-type">int</span> <span class="c-var">b</span>) {
+    <span class="c-kw">return</span> <span class="c-var">a</span> <span class="c-op">+</span> <span class="c-var">b</span>;
+}
+
+<span class="c-cmt">// Funzione void (non ritorna nulla)</span>
+<span class="c-type">void</span> <span class="c-fn">stampa_riga</span>(<span class="c-type">int</span> <span class="c-var">n</span>) {
+    <span class="c-kw">for</span> (<span class="c-type">int</span> <span class="c-var">i</span> <span class="c-op">=</span> <span class="c-num">0</span>; <span class="c-var">i</span> <span class="c-op">&lt;</span> <span class="c-var">n</span>; <span class="c-var">i</span><span class="c-op">++</span>) <span class="c-fn">printf</span>(<span class="c-str">"-"</span>);
+    <span class="c-fn">printf</span>(<span class="c-str">"\n"</span>);
+}
+
+<span class="c-cmt">// Chiamata</span>
+<span class="c-type">int</span> <span class="c-var">risultato</span> <span class="c-op">=</span> <span class="c-fn">somma</span>(<span class="c-num">3</span>, <span class="c-num">7</span>);   <span class="c-cmt">// risultato = 10</span>
+<span class="c-fn">stampa_riga</span>(<span class="c-num">20</span>);</code></pre>
+        </div>
+        <h3 class="sub-h">Passaggio per valore vs per riferimento</h3>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Per VALORE: la funzione riceve una copia — l'originale NON cambia</span>
+<span class="c-type">void</span> <span class="c-fn">doppio_val</span>(<span class="c-type">int</span> <span class="c-var">x</span>) { <span class="c-var">x</span> <span class="c-op">*=</span> <span class="c-num">2</span>; }
+
+<span class="c-cmt">// Per RIFERIMENTO (tramite puntatore): l'originale CAMBIA</span>
+<span class="c-type">void</span> <span class="c-fn">doppio_ref</span>(<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">x</span>) { <span class="c-op">*</span><span class="c-var">x</span> <span class="c-op">*=</span> <span class="c-num">2</span>; }
+
+<span class="c-type">int</span> <span class="c-var">n</span> <span class="c-op">=</span> <span class="c-num">5</span>;
+<span class="c-fn">doppio_val</span>(<span class="c-var">n</span>);         <span class="c-cmt">// n rimane 5</span>
+<span class="c-fn">doppio_ref</span>(<span class="c-op">&amp;</span><span class="c-var">n</span>);        <span class="c-cmt">// n diventa 10</span></code></pre>
+        </div>
+      </div>
+
+      <!-- PROTOTIPO -->
+      <div class="section section-anchor" id="prototipo">
+        <h2 class="sec-h"><span>Prototipo</span> di Funzione</h2>
+        <p class="desc">Se definisci la funzione dopo <code>main()</code>, devi dichiararla prima (prototipo). Questo dice al compilatore la firma senza il corpo.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-pre">#include</span> <span class="c-str">&lt;stdio.h&gt;</span>
+
+<span class="c-cmt">// Prototipo — punto e virgola alla fine!</span>
+<span class="c-type">int</span> <span class="c-fn">quadrato</span>(<span class="c-type">int</span> <span class="c-var">n</span>);
+
+<span class="c-type">int</span> <span class="c-fn">main</span>(<span class="c-type">void</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-fn">quadrato</span>(<span class="c-num">5</span>));
+    <span class="c-kw">return</span> <span class="c-num">0</span>;
+}
+
+<span class="c-cmt">// Definizione completa dopo main</span>
+<span class="c-type">int</span> <span class="c-fn">quadrato</span>(<span class="c-type">int</span> <span class="c-var">n</span>) {
+    <span class="c-kw">return</span> <span class="c-var">n</span> <span class="c-op">*</span> <span class="c-var">n</span>;
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- RICORSIONE -->
+      <div class="section section-anchor" id="ricorsione">
+        <h2 class="sec-h"><span>Ricorsione</span></h2>
+        <p class="desc">Una funzione che chiama se stessa. Serve sempre un <strong>caso base</strong> per terminare.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Fattoriale: n! = n * (n-1) * ... * 1</span>
+<span class="c-type">int</span> <span class="c-fn">fattoriale</span>(<span class="c-type">int</span> <span class="c-var">n</span>) {
+    <span class="c-kw">if</span> (<span class="c-var">n</span> <span class="c-op">&lt;=</span> <span class="c-num">1</span>) <span class="c-kw">return</span> <span class="c-num">1</span>;   <span class="c-cmt">// caso base</span>
+    <span class="c-kw">return</span> <span class="c-var">n</span> <span class="c-op">*</span> <span class="c-fn">fattoriale</span>(<span class="c-var">n</span> <span class="c-op">-</span> <span class="c-num">1</span>);
+}
+
+<span class="c-cmt">// Fibonacci</span>
+<span class="c-type">int</span> <span class="c-fn">fib</span>(<span class="c-type">int</span> <span class="c-var">n</span>) {
+    <span class="c-kw">if</span> (<span class="c-var">n</span> <span class="c-op">&lt;=</span> <span class="c-num">1</span>) <span class="c-kw">return</span> <span class="c-var">n</span>;
+    <span class="c-kw">return</span> <span class="c-fn">fib</span>(<span class="c-var">n</span> <span class="c-op">-</span> <span class="c-num">1</span>) <span class="c-op">+</span> <span class="c-fn">fib</span>(<span class="c-var">n</span> <span class="c-op">-</span> <span class="c-num">2</span>);
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- ARRAY -->
+      <div class="section section-anchor" id="array">
+        <h2 class="sec-h"><span>Array</span></h2>
+        <p class="desc">Sequenza di elementi dello stesso tipo, con indice che parte da 0.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Dichiarazione e inizializzazione</span>
+<span class="c-type">int</span> <span class="c-var">v</span>[<span class="c-num">5</span>];                        <span class="c-cmt">// 5 interi non inizializzati</span>
+<span class="c-type">int</span> <span class="c-var">a</span>[<span class="c-num">5</span>] <span class="c-op">=</span> {<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>};   <span class="c-cmt">// con valori</span>
+<span class="c-type">int</span> <span class="c-var">b</span>[]  <span class="c-op">=</span> {<span class="c-num">10</span>, <span class="c-num">20</span>, <span class="c-num">30</span>};       <span class="c-cmt">// dimensione dedotta: b[3]</span>
+<span class="c-type">int</span> <span class="c-var">c</span>[<span class="c-num">10</span>] <span class="c-op">=</span> {<span class="c-num">0</span>};               <span class="c-cmt">// tutti zeri</span>
+
+<span class="c-cmt">// Accesso: indice 0..N-1</span>
+<span class="c-var">a</span>[<span class="c-num">0</span>] <span class="c-op">=</span> <span class="c-num">99</span>;
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">a</span>[<span class="c-num">2</span>]); <span class="c-cmt">// 3</span>
+
+<span class="c-cmt">// Scorrere con for</span>
+<span class="c-type">int</span> <span class="c-var">n</span> <span class="c-op">=</span> <span class="c-kw">sizeof</span>(<span class="c-var">a</span>) <span class="c-op">/</span> <span class="c-kw">sizeof</span>(<span class="c-var">a</span>[<span class="c-num">0</span>]); <span class="c-cmt">// numero elementi</span>
+<span class="c-kw">for</span> (<span class="c-type">int</span> <span class="c-var">i</span> <span class="c-op">=</span> <span class="c-num">0</span>; <span class="c-var">i</span> <span class="c-op">&lt;</span> <span class="c-var">n</span>; <span class="c-var">i</span><span class="c-op">++</span>)
+    <span class="c-fn">printf</span>(<span class="c-str">"%d "</span>, <span class="c-var">a</span>[<span class="c-var">i</span>]);
+
+<span class="c-cmt">// Array 2D</span>
+<span class="c-type">int</span> <span class="c-var">mat</span>[<span class="c-num">3</span>][<span class="c-num">3</span>] <span class="c-op">=</span> {{<span class="c-num">1</span>,<span class="c-num">2</span>,<span class="c-num">3</span>},{<span class="c-num">4</span>,<span class="c-num">5</span>,<span class="c-num">6</span>},{<span class="c-num">7</span>,<span class="c-num">8</span>,<span class="c-num">9</span>}};
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">mat</span>[<span class="c-num">1</span>][<span class="c-num">2</span>]); <span class="c-cmt">// 6</span>
+
+<span class="c-cmt">// Passare array a funzione (decade a puntatore)</span>
+<span class="c-type">void</span> <span class="c-fn">stampa_arr</span>(<span class="c-type">int</span> <span class="c-var">arr</span>[], <span class="c-type">int</span> <span class="c-var">len</span>) {
+    <span class="c-kw">for</span> (<span class="c-type">int</span> <span class="c-var">i</span> <span class="c-op">=</span> <span class="c-num">0</span>; <span class="c-var">i</span> <span class="c-op">&lt;</span> <span class="c-var">len</span>; <span class="c-var">i</span><span class="c-op">++</span>) <span class="c-fn">printf</span>(<span class="c-str">"%d "</span>, <span class="c-var">arr</span>[<span class="c-var">i</span>]);
+}</code></pre>
+        </div>
+        <div class="note">
+          <span class="note-icon">⚡</span>
+          <p><strong>sizeof su array</strong> funziona solo nella stessa funzione in cui è dichiarato. Dentro una funzione che riceve un array come parametro, <code>sizeof</code> ti darà la dimensione del puntatore, non dell'array!</p>
+        </div>
+      </div>
+
+      <!-- STRINGHE -->
+      <div class="section section-anchor" id="stringhe">
+        <h2 class="sec-h"><span>Stringhe</span></h2>
+        <p class="desc">In C le stringhe sono array di <code>char</code> terminati dal carattere nullo <code>'\0'</code>.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-pre">#include</span> <span class="c-str">&lt;string.h&gt;</span>
+
+<span class="c-type">char</span> <span class="c-var">s1</span>[] <span class="c-op">=</span> <span class="c-str">"ciao"</span>;          <span class="c-cmt">// {'c','i','a','o','\0'} — 5 byte</span>
+<span class="c-type">char</span> <span class="c-var">s2</span>[<span class="c-num">50</span>];                  <span class="c-cmt">// buffer di 50 char</span>
+<span class="c-type">char</span> <span class="c-op">*</span><span class="c-var">s3</span> <span class="c-op">=</span> <span class="c-str">"letterale"</span>;      <span class="c-cmt">// puntatore a stringa costante (non modificabile)</span>
+
+<span class="c-cmt">// Leggere una stringa (parola senza spazi)</span>
+<span class="c-fn">scanf</span>(<span class="c-str">"%s"</span>, <span class="c-var">s2</span>);             <span class="c-cmt">// NON &s2 — s2 è già un puntatore</span>
+
+<span class="c-cmt">// Leggere riga intera (con spazi)</span>
+<span class="c-fn">fgets</span>(<span class="c-var">s2</span>, <span class="c-kw">sizeof</span>(<span class="c-var">s2</span>), <span class="c-var">stdin</span>);
+
+<span class="c-cmt">// Funzioni principali di string.h</span>
+<span class="c-fn">strlen</span>(<span class="c-var">s1</span>)          <span class="c-cmt">// lunghezza senza '\0'  → 4</span>
+<span class="c-fn">strcpy</span>(<span class="c-var">s2</span>, <span class="c-var">s1</span>)      <span class="c-cmt">// copia s1 in s2</span>
+<span class="c-fn">strncpy</span>(<span class="c-var">s2</span>, <span class="c-var">s1</span>, <span class="c-var">n</span>) <span class="c-cmt">// copia al massimo n caratteri (sicuro)</span>
+<span class="c-fn">strcat</span>(<span class="c-var">s2</span>, <span class="c-var">s1</span>)      <span class="c-cmt">// concatena s1 in fondo a s2</span>
+<span class="c-fn">strcmp</span>(<span class="c-var">s1</span>, <span class="c-var">s2</span>)      <span class="c-cmt">// confronta: 0=uguali, &lt;0, &gt;0</span>
+<span class="c-fn">strchr</span>(<span class="c-var">s1</span>, <span class="c-str">'a'</span>)    <span class="c-cmt">// puntatore alla prima occorrenza</span>
+<span class="c-fn">strstr</span>(<span class="c-var">s1</span>, <span class="c-str">"ia"</span>)   <span class="c-cmt">// puntatore alla sottostringa</span></code></pre>
+        </div>
+      </div>
+
+      <!-- STRUCT -->
+      <div class="section section-anchor" id="struct">
+        <h2 class="sec-h"><span>Struct</span></h2>
+        <p class="desc">Raggruppa variabili di tipi diversi sotto un unico nome.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Definizione</span>
+<span class="c-kw">typedef</span> <span class="c-kw">struct</span> {
+    <span class="c-type">char</span>  <span class="c-var">nome</span>[<span class="c-num">50</span>];
+    <span class="c-type">int</span>   <span class="c-var">eta</span>;
+    <span class="c-type">float</span> <span class="c-var">voto</span>;
+} <span class="c-type">Studente</span>;
+
+<span class="c-cmt">// Uso</span>
+<span class="c-type">Studente</span> <span class="c-var">s</span> <span class="c-op">=</span> {<span class="c-str">"Marco"</span>, <span class="c-num">21</span>, <span class="c-num">28.5f</span>};
+<span class="c-fn">printf</span>(<span class="c-str">"%s ha %d anni\n"</span>, <span class="c-var">s</span>.<span class="c-var">nome</span>, <span class="c-var">s</span>.<span class="c-var">eta</span>);
+
+<span class="c-cmt">// Puntatore a struct: usa -> invece di .</span>
+<span class="c-type">Studente</span> <span class="c-op">*</span><span class="c-var">ptr</span> <span class="c-op">=</span> <span class="c-op">&amp;</span><span class="c-var">s</span>;
+<span class="c-fn">printf</span>(<span class="c-str">"%.1f\n"</span>, <span class="c-var">ptr</span><span class="c-op">-&gt;</span><span class="c-var">voto</span>);  <span class="c-cmt">// equivale a (*ptr).voto</span>
+
+<span class="c-cmt">// Funzione che riceve struct per puntatore</span>
+<span class="c-type">void</span> <span class="c-fn">promuovi</span>(<span class="c-type">Studente</span> <span class="c-op">*</span><span class="c-var">st</span>) {
+    <span class="c-var">st</span><span class="c-op">-&gt;</span><span class="c-var">voto</span> <span class="c-op">+=</span> <span class="c-num">1.0f</span>;
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- PUNTATORI -->
+      <div class="section section-anchor" id="puntatori">
+        <h2 class="sec-h"><span>Puntatori</span></h2>
+        <p class="desc">Un puntatore contiene l'indirizzo di memoria di un'altra variabile.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-type">int</span>  <span class="c-var">x</span>  <span class="c-op">=</span> <span class="c-num">42</span>;
+<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">p</span>  <span class="c-op">=</span> <span class="c-op">&amp;</span><span class="c-var">x</span>;   <span class="c-cmt">// p punta a x</span>
+
+<span class="c-fn">printf</span>(<span class="c-str">"%p\n"</span>, (<span class="c-type">void</span><span class="c-op">*</span>)<span class="c-var">p</span>);  <span class="c-cmt">// indirizzo</span>
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-op">*</span><span class="c-var">p</span>);         <span class="c-cmt">// dereferenzia → 42</span>
+<span class="c-op">*</span><span class="c-var">p</span> <span class="c-op">=</span> <span class="c-num">99</span>;                    <span class="c-cmt">// x diventa 99</span>
+
+<span class="c-cmt">// Puntatore a puntatore</span>
+<span class="c-type">int</span> <span class="c-op">**</span><span class="c-var">pp</span> <span class="c-op">=</span> <span class="c-op">&amp;</span><span class="c-var">p</span>;
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-op">**</span><span class="c-var">pp</span>);       <span class="c-cmt">// 99</span>
+
+<span class="c-cmt">// Puntatore NULL — non punta a nulla</span>
+<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">q</span> <span class="c-op">=</span> <span class="c-kw">NULL</span>;
+<span class="c-kw">if</span> (<span class="c-var">q</span> <span class="c-op">==</span> <span class="c-kw">NULL</span>) <span class="c-fn">printf</span>(<span class="c-str">"q è nullo\n"</span>);
+
+<span class="c-cmt">// REGOLA: &amp; prende l'indirizzo, * dereferenzia</span></code></pre>
+        </div>
+
+        <h3 class="sub-h" id="ptr-array">Puntatori e Array</h3>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-type">int</span> <span class="c-var">arr</span>[] <span class="c-op">=</span> {<span class="c-num">10</span>, <span class="c-num">20</span>, <span class="c-num">30</span>, <span class="c-num">40</span>};
+<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">p</span> <span class="c-op">=</span> <span class="c-var">arr</span>;    <span class="c-cmt">// arr decade al puntatore al primo elemento</span>
+
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-op">*</span><span class="c-var">p</span>);        <span class="c-cmt">// 10  — arr[0]</span>
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-op">*</span>(<span class="c-var">p</span><span class="c-op">+</span><span class="c-num">2</span>));    <span class="c-cmt">// 30  — arr[2]</span>
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">p</span>[<span class="c-num">3</span>]);       <span class="c-cmt">// 40  — arr[3]</span>
+
+<span class="c-cmt">// Aritmetica dei puntatori: p+1 avanza di sizeof(int) byte</span>
+<span class="c-kw">for</span> (<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">q</span> <span class="c-op">=</span> <span class="c-var">arr</span>; <span class="c-var">q</span> <span class="c-op">&lt;</span> <span class="c-var">arr</span> <span class="c-op">+</span> <span class="c-num">4</span>; <span class="c-var">q</span><span class="c-op">++</span>)
+    <span class="c-fn">printf</span>(<span class="c-str">"%d "</span>, <span class="c-op">*</span><span class="c-var">q</span>);</code></pre>
+        </div>
+
+        <h3 class="sub-h" id="ptr-fn">Puntatori a Funzioni</h3>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Sintassi: tipo_ritorno (*nome)(tipi_parametri)</span>
+<span class="c-type">int</span> (<span class="c-op">*</span><span class="c-var">op</span>)(<span class="c-type">int</span>, <span class="c-type">int</span>);
+
+<span class="c-type">int</span> <span class="c-fn">somma</span>(<span class="c-type">int</span> <span class="c-var">a</span>, <span class="c-type">int</span> <span class="c-var">b</span>) { <span class="c-kw">return</span> <span class="c-var">a</span> <span class="c-op">+</span> <span class="c-var">b</span>; }
+<span class="c-type">int</span> <span class="c-fn">prod</span>(<span class="c-type">int</span> <span class="c-var">a</span>, <span class="c-type">int</span> <span class="c-var">b</span>)  { <span class="c-kw">return</span> <span class="c-var">a</span> <span class="c-op">*</span> <span class="c-var">b</span>; }
+
+<span class="c-var">op</span> <span class="c-op">=</span> <span class="c-var">somma</span>;
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">op</span>(<span class="c-num">3</span>, <span class="c-num">4</span>));  <span class="c-cmt">// 7</span>
+<span class="c-var">op</span> <span class="c-op">=</span> <span class="c-var">prod</span>;
+<span class="c-fn">printf</span>(<span class="c-str">"%d\n"</span>, <span class="c-var">op</span>(<span class="c-num">3</span>, <span class="c-num">4</span>));  <span class="c-cmt">// 12</span>
+
+<span class="c-cmt">// qsort usa puntatori a funzione come comparatore</span>
+<span class="c-type">int</span> <span class="c-fn">cmp</span>(<span class="c-type">const void</span> <span class="c-op">*</span><span class="c-var">a</span>, <span class="c-type">const void</span> <span class="c-op">*</span><span class="c-var">b</span>) {
+    <span class="c-kw">return</span> (<span class="c-op">*</span>(<span class="c-type">int</span><span class="c-op">*</span>)<span class="c-var">a</span>) <span class="c-op">-</span> (<span class="c-op">*</span>(<span class="c-type">int</span><span class="c-op">*</span>)<span class="c-var">b</span>);
+}
+<span class="c-fn">qsort</span>(<span class="c-var">arr</span>, <span class="c-num">4</span>, <span class="c-kw">sizeof</span>(<span class="c-type">int</span>), <span class="c-var">cmp</span>);</code></pre>
+        </div>
+      </div>
+
+      <!-- MEMORIA -->
+      <div class="section section-anchor" id="memoria">
+        <h2 class="sec-h">Allocazione <span>Dinamica</span></h2>
+        <p class="desc">La memoria dello heap va allocata e liberata manualmente.</p>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-pre">#include</span> <span class="c-str">&lt;stdlib.h&gt;</span>
+
+<span class="c-cmt">// malloc — alloca n byte, NON inizializza</span>
+<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">p</span> <span class="c-op">=</span> (<span class="c-type">int</span><span class="c-op">*</span>) <span class="c-fn">malloc</span>(<span class="c-num">10</span> <span class="c-op">*</span> <span class="c-kw">sizeof</span>(<span class="c-type">int</span>));
+
+<span class="c-cmt">// Controlla SEMPRE il risultato di malloc</span>
+<span class="c-kw">if</span> (<span class="c-var">p</span> <span class="c-op">==</span> <span class="c-kw">NULL</span>) { <span class="c-fn">perror</span>(<span class="c-str">"malloc"</span>); <span class="c-kw">return</span> <span class="c-num">1</span>; }
+
+<span class="c-cmt">// calloc — alloca e azzera</span>
+<span class="c-type">int</span> <span class="c-op">*</span><span class="c-var">q</span> <span class="c-op">=</span> (<span class="c-type">int</span><span class="c-op">*</span>) <span class="c-fn">calloc</span>(<span class="c-num">10</span>, <span class="c-kw">sizeof</span>(<span class="c-type">int</span>));
+
+<span class="c-cmt">// realloc — ridimensiona blocco esistente</span>
+<span class="c-var">p</span> <span class="c-op">=</span> (<span class="c-type">int</span><span class="c-op">*</span>) <span class="c-fn">realloc</span>(<span class="c-var">p</span>, <span class="c-num">20</span> <span class="c-op">*</span> <span class="c-kw">sizeof</span>(<span class="c-type">int</span>));
+
+<span class="c-cmt">// free — SEMPRE libera quando hai finito</span>
+<span class="c-fn">free</span>(<span class="c-var">p</span>);
+<span class="c-var">p</span> <span class="c-op">=</span> <span class="c-kw">NULL</span>;  <span class="c-cmt">// buona pratica: azzera il puntatore</span>
+<span class="c-fn">free</span>(<span class="c-var">q</span>);
+<span class="c-var">q</span> <span class="c-op">=</span> <span class="c-kw">NULL</span>;</code></pre>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <div class="card-title">Memory leak</div>
+            <p>Allochi memoria ma dimentichi di chiamare <code>free()</code>. La memoria rimane occupata fino alla fine del programma.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Dangling pointer</div>
+            <p>Usi un puntatore dopo aver chiamato <code>free()</code>. Comportamento indefinito — crash o corruzione silenziosa.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Double free</div>
+            <p>Chiami <code>free()</code> due volte sullo stesso puntatore. Metti sempre <code>p = NULL</code> dopo <code>free(p)</code>.</p>
+          </div>
+          <div class="card">
+            <div class="card-title">Buffer overflow</div>
+            <p>Scrivi oltre i limiti dell'array allocato. Causa corruzione della memoria e falle di sicurezza.</p>
+          </div>
+        </div>
+
+        <h3 class="sub-h" id="scope">Scope e Lifetime</h3>
+        <table class="ref-table">
+          <thead><tr><th>Tipo</th><th>Dove</th><th>Lifetime</th></tr></thead>
+          <tbody>
+            <tr><td>auto (locale)</td><td>dentro funzione/blocco</td><td>dal dichiarazione all'uscita dal blocco (stack)</td></tr>
+            <tr><td>static locale</td><td>dentro funzione</td><td>tutta la vita del programma, ma scope locale</td></tr>
+            <tr><td>static globale</td><td>file level</td><td>tutta la vita, scope limitato al file</td></tr>
+            <tr><td>globale</td><td>fuori da funzioni</td><td>tutta la vita del programma</td></tr>
+            <tr><td>heap (malloc)</td><td>ovunque</td><td>da malloc() a free() — controllo manuale</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- STDIO -->
+      <div class="section section-anchor" id="stdio">
+        <h2 class="sec-h">stdio.h — <span>I/O Standard</span></h2>
+        <table class="ref-table">
+          <thead><tr><th>Funzione</th><th>Firma</th><th>Cosa fa</th></tr></thead>
+          <tbody>
+            <tr><td>printf</td><td><code>int printf(const char *fmt, ...)</code></td><td>stampa su stdout con formato</td></tr>
+            <tr><td>scanf</td><td><code>int scanf(const char *fmt, ...)</code></td><td>legge da stdin con formato</td></tr>
+            <tr><td>fprintf</td><td><code>int fprintf(FILE *f, const char *fmt, ...)</code></td><td>printf su file/stream</td></tr>
+            <tr><td>fscanf</td><td><code>int fscanf(FILE *f, const char *fmt, ...)</code></td><td>scanf da file/stream</td></tr>
+            <tr><td>fgets</td><td><code>char* fgets(char *s, int n, FILE *f)</code></td><td>legge riga (max n-1 char)</td></tr>
+            <tr><td>fputs</td><td><code>int fputs(const char *s, FILE *f)</code></td><td>scrive stringa su file</td></tr>
+            <tr><td>fopen</td><td><code>FILE* fopen(const char *path, const char *mode)</code></td><td>apre file ("r","w","a","rb"…)</td></tr>
+            <tr><td>fclose</td><td><code>int fclose(FILE *f)</code></td><td>chiude file</td></tr>
+            <tr><td>feof</td><td><code>int feof(FILE *f)</code></td><td>vero se si è raggiunto EOF</td></tr>
+            <tr><td>fread</td><td><code>size_t fread(void *buf, size_t sz, size_t n, FILE *f)</code></td><td>legge n elementi binari</td></tr>
+            <tr><td>fwrite</td><td><code>size_t fwrite(void *buf, size_t sz, size_t n, FILE *f)</code></td><td>scrive n elementi binari</td></tr>
+            <tr><td>sprintf</td><td><code>int sprintf(char *buf, const char *fmt, ...)</code></td><td>printf su stringa</td></tr>
+            <tr><td>sscanf</td><td><code>int sscanf(const char *s, const char *fmt, ...)</code></td><td>scanf da stringa</td></tr>
+            <tr><td>getchar</td><td><code>int getchar(void)</code></td><td>legge un carattere da stdin</td></tr>
+            <tr><td>putchar</td><td><code>int putchar(int c)</code></td><td>scrive un carattere su stdout</td></tr>
+            <tr><td>perror</td><td><code>void perror(const char *s)</code></td><td>stampa messaggio di errore + errno</td></tr>
+          </tbody>
+        </table>
+        <div class="pre-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">COPIA</button>
+          <pre><code><span class="c-cmt">// Lettura file riga per riga</span>
+<span class="c-type">FILE</span> <span class="c-op">*</span><span class="c-var">f</span> <span class="c-op">=</span> <span class="c-fn">fopen</span>(<span class="c-str">"dati.txt"</span>, <span class="c-str">"r"</span>);
+<span class="c-kw">if</span> (<span class="c-var">f</span> <span class="c-op">==</span> <span class="c-kw">NULL</span>) { <span class="c-fn">perror</span>(<span class="c-str">"fopen"</span>); <span class="c-kw">return</span> <span class="c-num">1</span>; }
+
+<span class="c-type">char</span> <span class="c-var">buf</span>[<span class="c-num">256</span>];
+<span class="c-kw">while</span> (<span class="c-fn">fgets</span>(<span class="c-var">buf</span>, <span class="c-kw">sizeof</span>(<span class="c-var">buf</span>), <span class="c-var">f</span>) <span class="c-op">!=</span> <span class="c-kw">NULL</span>) {
+    <span class="c-fn">printf</span>(<span class="c-str">"%s"</span>, <span class="c-var">buf</span>);
+}
+<span class="c-fn">fclose</span>(<span class="c-var">f</span>);</code></pre>
+        </div>
+      </div>
+
+      <!-- STDLIB -->
+      <div class="section section-anchor" id="stdlib">
+        <h2 class="sec-h">stdlib.h</h2>
+        <table class="ref-table">
+          <thead><tr><th>Funzione</th><th>Firma</th><th>Cosa fa</th></tr></thead>
+          <tbody>
+            <tr><td>malloc</td><td><code>void* malloc(size_t n)</code></td><td>alloca n byte</td></tr>
+            <tr><td>calloc</td><td><code>void* calloc(size_t n, size_t sz)</code></td><td>alloca n*sz byte, azzerati</td></tr>
+            <tr><td>realloc</td><td><code>void* realloc(void *p, size_t n)</code></td><td>ridimensiona blocco</td></tr>
+            <tr><td>free</td><td><code>void free(void *p)</code></td><td>libera memoria allocata</td></tr>
+            <tr><td>exit</td><td><code>void exit(int status)</code></td><td>termina il programma</td></tr>
+            <tr><td>atoi</td><td><code>int atoi(const char *s)</code></td><td>stringa → int</td></tr>
+            <tr><td>atof</td><td><code>double atof(const char *s)</code></td><td>stringa → double</td></tr>
+            <tr><td>strtol</td><td><code>long strtol(const char *s, char **end, int base)</code></td><td>stringa → long (più sicuro di atoi)</td></tr>
+            <tr><td>rand</td><td><code>int rand(void)</code></td><td>numero pseudo-casuale [0, RAND_MAX]</td></tr>
+            <tr><td>srand</td><td><code>void srand(unsigned seed)</code></td><td>inizializza il generatore</td></tr>
+            <tr><td>abs</td><td><code>int abs(int n)</code></td><td>valore assoluto intero</td></tr>
+            <tr><td>qsort</td><td><code>void qsort(void *arr, size_t n, size_t sz, int(*cmp)(const void*,const void*))</code></td><td>ordina array</td></tr>
+            <tr><td>bsearch</td><td><code>void* bsearch(const void *key, const void *arr, size_t n, size_t sz, int(*cmp)(...))</code></td><td>ricerca binaria</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- STRING.H -->
+      <div class="section section-anchor" id="string-h">
+        <h2 class="sec-h">string.h</h2>
+        <table class="ref-table">
+          <thead><tr><th>Funzione</th><th>Firma</th><th>Cosa fa</th></tr></thead>
+          <tbody>
+            <tr><td>strlen</td><td><code>size_t strlen(const char *s)</code></td><td>lunghezza stringa (senza '\0')</td></tr>
+            <tr><td>strcpy</td><td><code>char* strcpy(char *dst, const char *src)</code></td><td>copia src in dst</td></tr>
+            <tr><td>strncpy</td><td><code>char* strncpy(char *dst, const char *src, size_t n)</code></td><td>copia max n char</td></tr>
+            <tr><td>strcat</td><td><code>char* strcat(char *dst, const char *src)</code></td><td>concatena src a dst</td></tr>
+            <tr><td>strncat</td><td><code>char* strncat(char *dst, const char *src, size_t n)</code></td><td>concatena max n char</td></tr>
+            <tr><td>strcmp</td><td><code>int strcmp(const char *a, const char *b)</code></td><td>confronta: 0=uguale, neg/pos</td></tr>
+            <tr><td>strncmp</td><td><code>int strncmp(const char *a, const char *b, size_t n)</code></td><td>confronta max n char</td></tr>
+            <tr><td>strchr</td><td><code>char* strchr(const char *s, int c)</code></td><td>prima occorrenza di c</td></tr>
+            <tr><td>strrchr</td><td><code>char* strrchr(const char *s, int c)</code></td><td>ultima occorrenza di c</td></tr>
+            <tr><td>strstr</td><td><code>char* strstr(const char *s, const char *sub)</code></td><td>prima occorrenza di sottostringa</td></tr>
+            <tr><td>strtok</td><td><code>char* strtok(char *s, const char *delim)</code></td><td>tokenizza (modifica s!)</td></tr>
+            <tr><td>memset</td><td><code>void* memset(void *p, int c, size_t n)</code></td><td>riempie n byte con c</td></tr>
+            <tr><td>memcpy</td><td><code>void* memcpy(void *dst, const void *src, size_t n)</code></td><td>copia n byte (no overlap)</td></tr>
+            <tr><td>memmove</td><td><code>void* memmove(void *dst, const void *src, size_t n)</code></td><td>copia n byte (sicuro con overlap)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MATH -->
+      <div class="section section-anchor" id="math">
+        <h2 class="sec-h">math.h <span>(link con -lm)</span></h2>
+        <table class="ref-table">
+          <thead><tr><th>Funzione</th><th>Cosa fa</th><th>Esempio</th></tr></thead>
+          <tbody>
+            <tr><td>sqrt(x)</td><td>radice quadrata</td><td><code>sqrt(9.0) → 3.0</code></td></tr>
+            <tr><td>pow(x, y)</td><td>x elevato a y</td><td><code>pow(2, 10) → 1024.0</code></td></tr>
+            <tr><td>fabs(x)</td><td>valore assoluto double</td><td><code>fabs(-3.5) → 3.5</code></td></tr>
+            <tr><td>floor(x)</td><td>arrotonda verso il basso</td><td><code>floor(3.7) → 3.0</code></td></tr>
+            <tr><td>ceil(x)</td><td>arrotonda verso l'alto</td><td><code>ceil(3.1) → 4.0</code></td></tr>
+            <tr><td>round(x)</td><td>arrotonda al più vicino</td><td><code>round(3.5) → 4.0</code></td></tr>
+            <tr><td>log(x)</td><td>logaritmo naturale</td><td><code>log(M_E) → 1.0</code></td></tr>
+            <tr><td>log10(x)</td><td>logaritmo base 10</td><td><code>log10(100) → 2.0</code></td></tr>
+            <tr><td>sin/cos/tan(x)</td><td>funzioni trigonometriche (radianti)</td><td><code>sin(M_PI/2) → 1.0</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- end ref-view -->
+
+    <!-- ========== FLASHCARD VIEW ========== -->
+    <div class="view" id="flashcards-view">
+      <h1 class="page-title">FLASH<em>CARD</em></h1>
+      <p class="page-sub">Clicca sulla carta per vedere la risposta. Vai avanti e indietro per ripassare.</p>
+      <div class="fc-wrap">
+        <div class="fc-progress" id="fcProgress"></div>
+        <div class="fc-counter" id="fcCounter">1 / 30</div>
+        <div class="fc-card" id="fcCard" onclick="toggleAnswer()">
+          <div class="fc-question" id="fcQuestion"></div>
+          <div class="fc-answer" id="fcAnswer"></div>
+          <div class="fc-hint" id="fcHint">Clicca per vedere la risposta</div>
+        </div>
+        <div class="fc-btns">
+          <button class="fc-btn fc-prev" onclick="fcMove(-1)">← Precedente</button>
+          <button class="fc-btn fc-show" onclick="toggleAnswer()" id="fcShowBtn">Mostra</button>
+          <button class="fc-btn fc-next" onclick="fcMove(1)">Successiva →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== QUIZ VIEW ========== -->
+    <div class="view" id="quiz-view">
+      <h1 class="page-title"><em>QUIZ</em></h1>
+      <p class="page-sub">Metti alla prova le tue conoscenze. Clicca su un'opzione per rispondere.</p>
+      <div id="quizContainer"></div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<script>
+// ─── VIEW SWITCH ───
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(v + '-view').classList.add('active');
+  event.target.classList.add('active');
+  document.getElementById('sidebar').style.display = v === 'ref' ? '' : 'none';
+}
+
+// ─── COPY CODE ───
+function copyCode(btn) {
+  const pre = btn.nextElementSibling;
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'COPIATO!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPIA'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─── SIDEBAR ACTIVE LINK ───
+const sideLinks = document.querySelectorAll('.sidebar-link');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      sideLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.sidebar-link[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('.section-anchor[id]').forEach(el => observer.observe(el));
+
+// ─── FLASHCARDS DATA ───
+const cards = [
+  { q: "Come si dichiara una funzione che somma due interi e ritorna il risultato?", a: "int somma(int a, int b) {\n    return a + b;\n}" },
+  { q: "Qual è la differenza tra & e * con i puntatori?", a: "&variabile  → indirizzo (ampersand)\n*puntatore  → valore puntato (dereference)\n\nint x = 5;\nint *p = &x;  // p contiene l'indirizzo di x\n*p = 10;      // x diventa 10" },
+  { q: "Come si passa un array a una funzione in C?", a: "// L'array decade a puntatore al 1° elemento\nvoid funzione(int arr[], int len);\n// oppure equivalentemente:\nvoid funzione(int *arr, int len);\n\n// Chiamata:\nfunzione(mioArray, 5);" },
+  { q: "Sintassi completa del ciclo for", a: "for (inizializzazione; condizione; aggiornamento) {\n    // corpo\n}\n\n// Esempio:\nfor (int i = 0; i < 10; i++) {\n    printf(\"%d\\n\", i);\n}" },
+  { q: "Come si alloca memoria dinamica per 10 interi?", a: "int *p = (int*) malloc(10 * sizeof(int));\nif (p == NULL) { /* gestisci errore */ }\n\n// Usa p...\n\nfree(p);  // SEMPRE libera!\np = NULL;" },
+  { q: "Differenza tra strcpy e strncpy", a: "strcpy(dst, src)         // copia tutto src in dst\n                         // PERICOLOSO se dst è piccolo!\n\nstrncpy(dst, src, n)     // copia max n caratteri\n                         // non aggiunge '\\0' se src >= n!\n\n// Uso sicuro:\nstrncpy(dst, src, sizeof(dst) - 1);\ndst[sizeof(dst)-1] = '\\0';" },
+  { q: "Come si definisce e usa una struct con typedef?", a: "typedef struct {\n    char nome[50];\n    int  eta;\n} Persona;\n\nPersona p = {\"Mario\", 30};\nprintf(\"%s\\n\", p.nome);\n\n// Con puntatore:\nPersona *ptr = &p;\nprintf(\"%d\\n\", ptr->eta);" },
+  { q: "Come funziona il do-while? Quando si usa?", a: "do {\n    // corpo eseguito ALMENO UNA VOLTA\n} while (condizione);\n\n// Classico: menu interattivo\nint scelta;\ndo {\n    printf(\"Scegli (1-3): \");\n    scanf(\"%d\", &scelta);\n} while (scelta < 1 || scelta > 3);" },
+  { q: "Cosa fa sizeof e come si usa per contare gli elementi di un array?", a: "// sizeof ritorna la dimensione in byte\nsizeof(int)    // → 4\nsizeof(double) // → 8\n\n// Numero elementi di un array (solo locale!):\nint arr[] = {1,2,3,4,5};\nint n = sizeof(arr) / sizeof(arr[0]);  // n = 5" },
+  { q: "Come si legge una stringa con spazi dall'utente?", a: "char buf[256];\n\n// fgets legge riga intera (con spazi)\nfgets(buf, sizeof(buf), stdin);\n\n// Attenzione: fgets include '\\n' finale!\n// Rimuoverlo:\nbuf[strcspn(buf, \"\\n\")] = '\\0';\n\n// scanf \"%s\" legge solo fino al primo spazio" },
+  { q: "Qual è la sintassi di un puntatore a funzione?", a: "// tipo_ritorno (*nome)(tipi_parametri)\nint (*op)(int, int);\n\n// Assegnamento:\nop = &somma;  // o semplicemente op = somma;\n\n// Chiamata:\nint r = op(3, 5);  // equivale a somma(3,5)" },
+  { q: "Come si dichiara un prototipo di funzione?", a: "// Prototipo: dichiarazione SENZA corpo\n// Permette di usare la funzione prima di definirla\n\nint quadrato(int n);  // ← punto e virgola!\n\nint main(void) {\n    printf(\"%d\\n\", quadrato(5));\n    return 0;\n}\n\nint quadrato(int n) { return n * n; }" },
+  { q: "Differenza tra passaggio per valore e per riferimento", a: "// Per VALORE: copia, l'originale NON cambia\nvoid f(int x) { x = 99; }\nint n = 5;\nf(n);  // n rimane 5!\n\n// Per RIFERIMENTO (puntatore): l'originale CAMBIA\nvoid g(int *x) { *x = 99; }\ng(&n);  // n diventa 99" },
+  { q: "Cosa ritorna strcmp? Come confrontare due stringhe?", a: "// strcmp ritorna:\n//   0  → stringhe uguali\n//  <0  → s1 viene prima di s2\n//  >0  → s1 viene dopo s2\n\nif (strcmp(s1, s2) == 0) {\n    printf(\"Uguali!\\n\");\n}\n\n// MAI usare s1 == s2 per confrontare stringhe!" },
+  { q: "Come funziona la ricorsione? Scrivi il fattoriale", a: "// Una funzione che chiama se stessa\n// Serve SEMPRE un caso base!\n\nint fattoriale(int n) {\n    if (n <= 1) return 1;   // caso base\n    return n * fattoriale(n - 1);\n}\n// fattoriale(4) = 4*3*2*1 = 24" },
+  { q: "Come si usa fopen/fclose per leggere un file?", a: "FILE *f = fopen(\"file.txt\", \"r\");\nif (f == NULL) { perror(\"fopen\"); return 1; }\n\nchar buf[256];\nwhile (fgets(buf, sizeof(buf), f) != NULL) {\n    printf(\"%s\", buf);\n}\n\nfclose(f);  // SEMPRE chiudere!" },
+  { q: "Cosa sono NULL e '\\0' e quando si usano?", a: "NULL  → puntatore nullo (indirizzo 0)\n      → usato per puntatori non inizializzati\n      → (stdio.h / stdlib.h)\n\n'\\0' → carattere nullo (byte con valore 0)\n      → terminatore delle stringhe C\n\nchar s[] = \"ciao\";  // = {'c','i','a','o','\\0'}\nif (ptr == NULL) { /* puntatore non valido */ }" },
+  { q: "Come si usa qsort per ordinare un array di interi?", a: "#include <stdlib.h>\n\n// Funzione comparatore\nint cmp(const void *a, const void *b) {\n    return (*(int*)a) - (*(int*)b);\n}\n\nint arr[] = {5, 2, 8, 1, 9};\nqsort(arr, 5, sizeof(int), cmp);\n// arr = {1, 2, 5, 8, 9}" },
+  { q: "Cos'è l'aritmetica dei puntatori?", a: "int arr[] = {10, 20, 30};\nint *p = arr;\n\np + 1  // punta a arr[1] (avanza di sizeof(int) byte)\n*(p+2) // valore di arr[2] → 30\np[1]   // equivale a *(p+1) → 20\n\n// I due si equivalgono:\narr[i] == *(arr + i)" },
+  { q: "Come si usa memset per azzerare un array?", a: "#include <string.h>\n\nint arr[100];\n\n// Azzera tutti i byte (funziona per int solo con 0!)\nmemset(arr, 0, sizeof(arr));\n\n// Per char, puoi mettere qualsiasi valore:\nchar buf[50];\nmemset(buf, '-', sizeof(buf) - 1);\nbuf[49] = '\\0';" },
+  { q: "Come si dichiara e usa un array di stringhe?", a: "// Array di puntatori a char\nchar *nomi[] = {\"Mario\", \"Luigi\", \"Peach\"};\nprintf(\"%s\\n\", nomi[1]);  // Luigi\n\n// Array 2D di char (stringhe modificabili)\nchar parole[3][20] = {\"ciao\", \"mondo\", \"C\"};\nstrcpy(parole[0], \"salve\");  // si può modificare" },
+  { q: "Come si usa strtok per dividere una stringa?", a: "#include <string.h>\n\nchar s[] = \"uno,due,tre,quattro\";\nchar *tok = strtok(s, \",\");  // primo token\n\nwhile (tok != NULL) {\n    printf(\"%s\\n\", tok);\n    tok = strtok(NULL, \",\");  // token successivi\n}\n// Attenzione: strtok MODIFICA la stringa originale!" },
+  { q: "Cosa fa calloc vs malloc?", a: "// malloc: alloca ma NON inizializza\n// (i valori sono spazzatura!)\nint *p = malloc(n * sizeof(int));\n\n// calloc: alloca E azzera tutto a 0\nint *q = calloc(n, sizeof(int));\n// q[0]==0, q[1]==0, ...\n\n// Stesso risultato di:\nint *r = malloc(n * sizeof(int));\nmemset(r, 0, n * sizeof(int));" },
+  { q: "Come si usa lo switch con stringhe in C?", a: "// switch in C funziona SOLO con valori interi!\n// NON si può usare con stringhe direttamente.\n\n// Con stringhe si usa if-else + strcmp:\nif (strcmp(cmd, \"start\") == 0) {\n    // ...\n} else if (strcmp(cmd, \"stop\") == 0) {\n    // ...\n} else {\n    printf(\"Comando sconosciuto\\n\");\n}" },
+  { q: "Come leggere un intero e un double con scanf?", a: "int n;\ndouble x;\n\nscanf(\"%d\", &n);   // intero\nscanf(\"%lf\", &x);  // double (usa %lf!)\n\n// NON dimenticare &!\n// Senza & → comportamento indefinito (crash)\n\n// float con scanf:\nfloat f;\nscanf(\"%f\", &f);" },
+  { q: "Come si usa la variabile static dentro una funzione?", a: "// static: inizializzata una volta sola,\n// mantiene il valore tra le chiamate\n\nvoid conta(void) {\n    static int n = 0;  // inizializzata a 0 solo la prima volta\n    n++;\n    printf(\"%d\\n\", n);\n}\n\nconta(); // stampa 1\nconta(); // stampa 2\nconta(); // stampa 3" },
+  { q: "Come si implementa uno swap di due variabili?", a: "// Con variabile temporanea\nvoid swap(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *b = tmp;\n}\n\n// Chiamata:\nint x = 3, y = 7;\nswap(&x, &y);\n// x = 7, y = 3" },
+  { q: "Sintassi per scrivere e leggere da file binario", a: "#include <stdio.h>\n\nint arr[] = {1, 2, 3, 4, 5};\n\n// Scrittura binaria\nFILE *f = fopen(\"dati.bin\", \"wb\");\nfwrite(arr, sizeof(int), 5, f);\nfclose(f);\n\n// Lettura binaria\nint buf[5];\nf = fopen(\"dati.bin\", \"rb\");\nfread(buf, sizeof(int), 5, f);\nfclose(f);" },
+  { q: "Come si usa sprintf per costruire una stringa?", a: "#include <stdio.h>\n\nchar buf[100];\nint n = 42;\ndouble x = 3.14;\n\n// sprintf scrive su buf come printf su stdout\nsprintf(buf, \"numero=%d valore=%.2f\", n, x);\nprintf(\"%s\\n\", buf);\n// \"numero=42 valore=3.14\"" },
+  { q: "Come si genera un numero casuale in un range [a, b]?", a: "#include <stdlib.h>\n#include <time.h>\n\n// Inizializza il generatore (una volta sola!)\nsrand((unsigned) time(NULL));\n\n// Numero casuale tra a e b inclusi:\nint r = a + rand() % (b - a + 1);\n\n// Es: dado a 6 facce [1..6]:\nint dado = 1 + rand() % 6;" },
+];
+
+let fcIdx = 0;
+let fcShown = false;
+const fcSeen = new Set();
+
+function renderFC() {
+  const c = cards[fcIdx];
+  document.getElementById('fcQuestion').textContent = c.q;
+  const ans = document.getElementById('fcAnswer');
+  ans.textContent = c.a;
+  ans.style.display = 'none';
+  document.getElementById('fcHint').style.display = '';
+  document.getElementById('fcShowBtn').textContent = 'Mostra';
+  document.getElementById('fcCounter').textContent = `${fcIdx + 1} / ${cards.length}`;
+  fcShown = false;
+  renderProgress();
+}
+
+function renderProgress() {
+  const bar = document.getElementById('fcProgress');
+  bar.innerHTML = '';
+  cards.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'fc-dot' + (fcSeen.has(i) ? ' seen' : '') + (i === fcIdx ? ' current' : '');
+    bar.appendChild(d);
+  });
+}
+
+function toggleAnswer() {
+  fcShown = !fcShown;
+  document.getElementById('fcAnswer').style.display = fcShown ? 'block' : 'none';
+  document.getElementById('fcHint').style.display = fcShown ? 'none' : '';
+  document.getElementById('fcShowBtn').textContent = fcShown ? 'Nascondi' : 'Mostra';
+  if (fcShown) fcSeen.add(fcIdx);
+  renderProgress();
+}
+
+function fcMove(dir) {
+  fcIdx = (fcIdx + dir + cards.length) % cards.length;
+  renderFC();
+}
+
+renderFC();
+
+// ─── QUIZ DATA ───
+const quizData = [
+  {
+    q: "Quale formato si usa con scanf per leggere un double?",
+    opts: ["%f", "%d", "%lf", "%g"],
+    correct: 2,
+    exp: "%lf è il formato corretto per double con scanf. %f è per float con scanf, ma per printf sia %f che %lf funzionano per double."
+  },
+  {
+    q: "Cosa stampa questo codice?\nint a = 7, b = 2;\nprintf(\"%d\", a / b);",
+    opts: ["3.5", "3", "4", "Errore"],
+    correct: 1,
+    exp: "La divisione tra interi in C tronca verso zero: 7/2 = 3, non 3.5. Per avere 3.5 dovresti usare (double)a / b."
+  },
+  {
+    q: "Quale funzione va usata per confrontare due stringhe in C?",
+    opts: ["s1 == s2", "strcmp(s1, s2) == 0", "strcomp(s1, s2)", "s1.equals(s2)"],
+    correct: 1,
+    exp: "strcmp() confronta carattere per carattere. s1 == s2 confronta i puntatori (indirizzi), non il contenuto!"
+  },
+  {
+    q: "Qual è il problema del codice seguente?\nint *p = malloc(sizeof(int));\nfree(p);\n*p = 5;",
+    opts: ["Nessun problema", "Memory leak", "Dangling pointer — uso dopo free", "Allocazione sbagliata"],
+    correct: 2,
+    exp: "Dopo free(p), il puntatore diventa 'dangling' (penzolante). Usarlo causa comportamento indefinito. Dopo free(), assegna sempre p = NULL."
+  },
+  {
+    q: "Come si accede al campo 'eta' tramite un puntatore a struct?",
+    opts: ["ptr.eta", "*ptr.eta", "ptr->eta", "ptr[eta]"],
+    correct: 2,
+    exp: "Con un puntatore si usa ->. L'espressione ptr->eta equivale a (*ptr).eta. Il punto . si usa solo con variabili struct dirette (non puntatori)."
+  },
+  {
+    q: "Quanti byte occupa 'char s[] = \"ciao\";'?",
+    opts: ["4", "5", "8", "Dipende dal compilatore"],
+    correct: 1,
+    exp: "5 byte: 'c','i','a','o' più il terminatore '\\0'. Le stringhe in C occupano sempre lunghezza+1 byte."
+  },
+  {
+    q: "Cosa restituisce malloc se non c'è memoria disponibile?",
+    opts: ["0", "-1", "NULL", "Lancia un'eccezione"],
+    correct: 2,
+    exp: "malloc ritorna NULL in caso di fallimento. Controlla SEMPRE il risultato: if (p == NULL) { /* gestisci */ }. Il C non ha eccezioni."
+  },
+  {
+    q: "In quale ordine vengono valutati gli operatori in a++ * ++b?",
+    opts: ["Prima ++b, poi a++, poi *", "Prima a++, poi ++b, poi *", "Dipende dal compilatore (UB)", "Prima *, poi a++ e ++b"],
+    correct: 2,
+    exp: "Modificare e usare la stessa variabile senza punto sequenza è Undefined Behavior in C. Qui a e b sono diverse, quindi è ok: ++b è pre (b aumenta prima), a++ è post (il vecchio a viene usato)."
+  },
+  {
+    q: "Cosa fa 'break' in un ciclo for?",
+    opts: ["Salta alla prossima iterazione", "Esce dal ciclo immediatamente", "Riavvia il ciclo dall'inizio", "Esce dal programma"],
+    correct: 1,
+    exp: "break esce immediatamente dal ciclo (o da switch). continue invece salta al prossimo giro del ciclo senza uscire."
+  },
+  {
+    q: "Quale delle seguenti è la firma corretta di main che accetta argomenti da riga di comando?",
+    opts: ["int main(string args[])", "void main(int argc, char *argv[])", "int main(int argc, char *argv[])", "int main(char **args, int n)"],
+    correct: 2,
+    exp: "int main(int argc, char *argv[]): argc è il numero di argomenti, argv è l'array di stringhe. argv[0] è il nome del programma, argv[1] è il primo argomento."
+  },
+];
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  quizData.forEach((item, qi) => {
+    const block = document.createElement('div');
+    block.className = 'quiz-block';
+    block.id = `q${qi}`;
+    let optsHtml = item.opts.map((o, i) =>
+      `<div class="quiz-opt" onclick="answerQuiz(${qi},${i})">${o}</div>`
+    ).join('');
+    block.innerHTML = `
+      <div class="quiz-q">${qi+1}. ${item.q.replace(/\n/g, '<br><br>')}</div>
+      <div class="quiz-options">${optsHtml}</div>
+      <div class="quiz-feedback" id="fb${qi}">${item.exp}</div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function answerQuiz(qi, chosen) {
+  const block = document.getElementById(`q${qi}`);
+  if (block.dataset.answered) return;
+  block.dataset.answered = '1';
+  const opts = block.querySelectorAll('.quiz-opt');
+  const correct = quizData[qi].correct;
+  opts.forEach((o, i) => {
+    if (i === correct) o.classList.add('correct');
+    else if (i === chosen) o.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb${qi}`);
+  fb.classList.add('show');
+  fb.classList.add(chosen === correct ? 'ok' : 'fail');
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
